@@ -41,7 +41,6 @@
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
   .wrap { image-rendering: auto; position: relative; z-index: 1; }
 
-  /* Characters hanging around the school, behind the content */
   .page { position: relative; overflow: hidden; }
   .chars img {
     position: absolute; z-index: 0; pointer-events: none; user-select: none;
@@ -55,7 +54,6 @@
   .chars .bully    { --w: 170px; width: 170px; top: 39%; }
   .chars .sweep    { --w: 150px; width: 150px; top: 58%; transform: rotate(-8deg); }
   .chars .prize    { --w: 160px; width: 160px; top: 78%; }
-  /* Without room at the sides they would sit under the content: hide them */
   @media (max-width: 1180px) { .chars { display: none; } }
 
   header { padding: 40px 0 16px; text-align: center; }
@@ -246,12 +244,10 @@
     <p style="margin-top:0">The only official files are the ones on this project's
       <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest">GitHub Releases</a> page.
       If you got the game anywhere else, check that its SHA-256 matches:</p>
-      <!-- CHECKSUMS:BEGIN (tools/make_checksums.py) -->
       <table class="hashes">
         <tr><td><code>baldi3ds.cia</code><br><small>31.1 MB</small></td><td><code class="hash">b703d0bed30710f4d769f0b9e45c0ae26c9a01250b66aa71549bb189f132a698</code></td></tr>
         <tr><td><code>baldi3ds.3dsx</code><br><small>46.7 MB</small></td><td><code class="hash">701fe48f0fd38bf1cfac95af65252a0acf80def27c57f17cce80baa1327473ad</code></td></tr>
       </table>
-      <!-- CHECKSUMS:END -->
     <h3>How to check</h3>
     <table>
       <tr><td>Windows</td><td><code>Get-FileHash baldi3ds.cia</code> (PowerShell)</td></tr>
