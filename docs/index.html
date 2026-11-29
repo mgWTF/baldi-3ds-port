@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baldi's Basics 3DS</title>
-<meta name="description" content="Port no oficial de Baldi's Basics Classic 1.4.3 para Nintendo 3DS. Instálalo escaneando el QR con FBI.">
+<meta name="description" content="Unofficial port of Baldi's Basics Classic 1.4.3 for the Nintendo 3DS. Install it by scanning the QR code with FBI.">
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,7 @@
   body {
     margin: 0;
     background: var(--paper);
-    /* Hoja de cuaderno: renglones azules y margen rojo */
+    /* Notebook paper: blue lines and a red margin */
     background-image:
       linear-gradient(90deg, transparent 54px, var(--margin) 54px, var(--margin) 56px, transparent 56px),
       repeating-linear-gradient(var(--paper) 0 31px, var(--rule) 31px 32px);
@@ -75,7 +75,7 @@
   }
   h3 { font-size: 21px; margin: 24px 0 8px; }
 
-  /* Pizarra con el QR */
+  /* Chalkboard with the QR code */
   .board {
     background: var(--board); color: var(--chalk);
     border: 14px solid var(--board-edge); border-radius: 10px;
@@ -99,7 +99,7 @@
     .board .steps { justify-self: stretch; }
   }
 
-  /* Capturas: las dos pantallas, a escala entera para que se vean nitidas */
+  /* Screenshots: both screens, scaled up crisply */
   .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
   figure { margin: 0; text-align: center; }
   .console {
@@ -140,100 +140,100 @@
 
 <header>
   <img class="logo" src="img/title.svg" alt="Baldi's Basics in Education and Learning" width="606" height="169">
-  <div><span class="tag">Port no oficial para Nintendo 3DS · Classic 1.4.3</span></div>
-  <p class="lead">El Baldi's Basics Classic de siempre, en tu 3DS: la escuela en 3D arriba, el cuaderno y los menús en la pantalla táctil, y funciona en la 3DS original.</p>
+  <div><span class="tag">Unofficial Nintendo 3DS port · Classic 1.4.3</span></div>
+  <p class="lead">The Baldi's Basics Classic you know, on your 3DS: the school in 3D on the top screen, notebooks and menus on the touch screen, and it runs on the original 3DS.</p>
   <div class="buttons">
-    <a class="btn primary" id="dl-cia" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">⬇ Descargar CIA <small>para instalar</small></a>
+    <a class="btn primary" id="dl-cia" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">⬇ Download CIA <small>to install</small></a>
     <a class="btn" id="dl-3dsx" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.3dsx">⬇ .3dsx <small>Homebrew Launcher</small></a>
-    <a class="btn" href="https://github.com/mgWTF/baldi-3ds-port">Código en GitHub</a>
+    <a class="btn" href="https://github.com/mgWTF/baldi-3ds-port">Source on GitHub</a>
   </div>
 </header>
 
 <section aria-labelledby="qr-title">
   <div class="board">
-    <div class="qr" id="qr" role="img" aria-label="Código QR de la descarga de la CIA"></div>
+    <div class="qr" id="qr" role="img" aria-label="QR code for the CIA download"></div>
     <div class="steps">
-      <h2 id="qr-title">Instálalo con el QR</h2>
+      <h2 id="qr-title">Install it with the QR code</h2>
       <ol>
-        <li>Abre <strong>FBI</strong> en tu 3DS.</li>
-        <li>Entra en <strong>Remote Install</strong> → <strong>Scan QR Code</strong>.</li>
-        <li>Apunta la cámara a este código y confirma la instalación.</li>
-        <li>Vuelve al menú HOME: Baldi te estará esperando.</li>
+        <li>Open <strong>FBI</strong> on your 3DS.</li>
+        <li>Go to <strong>Remote Install</strong> → <strong>Scan QR Code</strong>.</li>
+        <li>Point the camera at this code and confirm the install.</li>
+        <li>Go back to the HOME Menu: Baldi will be waiting for you.</li>
       </ol>
-      <p class="url">Enlace del QR: <a id="qr-url" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia</a></p>
+      <p class="url">QR link: <a id="qr-url" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia</a></p>
     </div>
   </div>
 </section>
 
 <section aria-labelledby="shots-title">
-  <h2 id="shots-title">Capturas</h2>
+  <h2 id="shots-title">Screenshots</h2>
   <div class="shots">
-    <figure><div class="console"><img src="img/main.png" alt="Menú principal: portada arriba, botones Start y Menu en la pantalla táctil" width="400" height="480" loading="lazy"></div><figcaption>Menú principal</figcaption></figure>
-    <figure><div class="console"><img src="img/play.png" alt="Elección de modo: Story y Endless" width="400" height="480" loading="lazy"></div><figcaption>Story o Endless</figcaption></figure>
-    <figure><div class="console"><img src="img/school.png" alt="Baldi en el pasillo de la escuela, con la pizarra de cuadernos abajo" width="400" height="480" loading="lazy"></div><figcaption>Bienvenido a la escuela</figcaption></figure>
-    <figure><div class="console"><img src="img/hall.png" alt="Pasillo con puertas y un cartel" width="400" height="480" loading="lazy"></div><figcaption>Busca los 7 cuadernos</figcaption></figure>
+    <figure><div class="console"><img src="img/main.png" alt="Main menu: title art on the top screen, Start and Menu buttons on the touch screen" width="400" height="480" loading="lazy"></div><figcaption>Main menu</figcaption></figure>
+    <figure><div class="console"><img src="img/play.png" alt="Mode select: Story and Endless" width="400" height="480" loading="lazy"></div><figcaption>Story or Endless</figcaption></figure>
+    <figure><div class="console"><img src="img/school.png" alt="Baldi in a school hallway, with the notebook chalkboard on the bottom screen" width="400" height="480" loading="lazy"></div><figcaption>Welcome to the school</figcaption></figure>
+    <figure><div class="console"><img src="img/hall.png" alt="Hallway with doors and a poster" width="400" height="480" loading="lazy"></div><figcaption>Find all 7 notebooks</figcaption></figure>
   </div>
 </section>
 
 <section aria-labelledby="install-title">
-  <h2 id="install-title">Instalación</h2>
+  <h2 id="install-title">Installation</h2>
   <div class="grid2">
     <div class="card">
-      <h3>CIA (recomendado)</h3>
+      <h3>CIA (recommended)</h3>
       <ol>
-        <li>Escanea el QR con FBI, o descarga la <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">CIA</a>, cópiala a la SD e instálala con FBI.</li>
-        <li>Aparece en el menú HOME con su banner 3D y su sonido.</li>
+        <li>Scan the QR code with FBI, or download the <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">CIA</a>, copy it to your SD card and install it with FBI.</li>
+        <li>It shows up on the HOME Menu with its own 3D banner and sound.</li>
       </ol>
     </div>
     <div class="card">
       <h3>.3dsx</h3>
       <ol>
-        <li>Descarga el <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.3dsx">.3dsx</a>.</li>
-        <li>Cópialo a la carpeta <code>/3ds/</code> de la SD.</li>
-        <li>Ábrelo desde el Homebrew Launcher.</li>
+        <li>Download the <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.3dsx">.3dsx</a>.</li>
+        <li>Copy it to the <code>/3ds/</code> folder on your SD card.</li>
+        <li>Launch it from the Homebrew Launcher.</li>
       </ol>
     </div>
   </div>
   <div class="note">
-    <strong>Necesitas:</strong> una 3DS con custom firmware (Luma3DS). Para que haya <strong>sonido</strong>, tu consola necesita
-    <code>sdmc:/3ds/dspfirm.cdc</code>: se crea una vez con la app <strong>DSP1</strong>. Sin él, el juego funciona pero en silencio.
+    <strong>You need:</strong> a 3DS with custom firmware (Luma3DS). For <strong>sound</strong>, your console needs
+    <code>sdmc:/3ds/dspfirm.cdc</code>: dump it once with the <strong>DSP1</strong> app. Without it the game still runs, just silently.
   </div>
 </section>
 
 <section aria-labelledby="controls-title">
-  <h2 id="controls-title">Controles</h2>
+  <h2 id="controls-title">Controls</h2>
   <div class="grid2">
     <div class="card">
-      <h3>En la escuela</h3>
+      <h3>In the school</h3>
       <table>
-        <tr><td><kbd>○</kbd> Circle Pad</td><td>Moverse</td></tr>
-        <tr><td><kbd>✚</kbd> ↑ ↓</td><td>Avanzar / retroceder</td></tr>
-        <tr><td><kbd>L</kbd> <kbd>R</kbd></td><td>Girar</td></tr>
-        <tr><td><kbd>B</kbd></td><td>Correr (mantener)</td></tr>
-        <tr><td><kbd>Y</kbd></td><td>Mirar atrás (mantener)</td></tr>
-        <tr><td><kbd>A</kbd></td><td>Interactuar · saltar a la comba</td></tr>
-        <tr><td><kbd>X</kbd></td><td>Usar objeto</td></tr>
-        <tr><td><kbd>✚</kbd> ← →</td><td>Cambiar de objeto</td></tr>
-        <tr><td><kbd>START</kbd></td><td>Pausa</td></tr>
+        <tr><td><kbd>○</kbd> Circle Pad</td><td>Move</td></tr>
+        <tr><td><kbd>✚</kbd> ↑ ↓</td><td>Walk forward / back</td></tr>
+        <tr><td><kbd>L</kbd> <kbd>R</kbd></td><td>Turn</td></tr>
+        <tr><td><kbd>B</kbd></td><td>Run (hold)</td></tr>
+        <tr><td><kbd>Y</kbd></td><td>Look behind (hold)</td></tr>
+        <tr><td><kbd>A</kbd></td><td>Interact · jump rope</td></tr>
+        <tr><td><kbd>X</kbd></td><td>Use item</td></tr>
+        <tr><td><kbd>✚</kbd> ← →</td><td>Change item slot</td></tr>
+        <tr><td><kbd>START</kbd></td><td>Pause</td></tr>
       </table>
     </div>
     <div class="card">
-      <h3>Cuaderno, pausa y menús</h3>
+      <h3>Notebook, pause and menus</h3>
       <table>
-        <tr><td>Cuaderno</td><td>Táctil, o <kbd>A</kbd> OK · <kbd>B</kbd> borrar · <kbd>X</kbd> − · <kbd>Y</kbd> 0</td></tr>
-        <tr><td>Pausa</td><td><kbd>Y</kbd> salir · <kbd>B</kbd> seguir jugando</td></tr>
-        <tr><td>Menús</td><td>Táctil, cursor con el Circle Pad + <kbd>A</kbd>, o cruceta + <kbd>A</kbd> · <kbd>B</kbd> volver</td></tr>
-        <tr><td>New 3DS</td><td><kbd>ZR</kbd> correr · <kbd>ZL</kbd> mirar atrás · C-Stick girar</td></tr>
+        <tr><td>Notebook</td><td>Touch the keys, or <kbd>A</kbd> OK · <kbd>B</kbd> clear · <kbd>X</kbd> − · <kbd>Y</kbd> 0</td></tr>
+        <tr><td>Pause</td><td><kbd>Y</kbd> quit · <kbd>B</kbd> keep playing</td></tr>
+        <tr><td>Menus</td><td>Touch, Circle Pad cursor + <kbd>A</kbd>, or D-Pad + <kbd>A</kbd> · <kbd>B</kbd> back</td></tr>
+        <tr><td>New 3DS</td><td><kbd>ZR</kbd> run · <kbd>ZL</kbd> look behind · C-Stick turn</td></tr>
       </table>
-      <p style="margin:12px 0 0">También los tienes dentro del juego, en <strong>Menu → Controls</strong>.</p>
+      <p style="margin:12px 0 0">You can also check them in-game under <strong>Menu → Controls</strong>.</p>
     </div>
   </div>
 </section>
 
 <footer>
-  <p><strong>Baldi's Basics Classic</strong> © 2018–2019 Basically Games, creado por Micah McGonigal (mystman12). Este es un port hecho por fans, <strong>no oficial</strong> y sin relación con Basically Games ni con Nintendo.</p>
-  <p>Modelo 3D del banner: <a href="https://sketchfab.com/3d-models/baldis-basics-baldi-c6dcdd0f36db4d3e9735262e92a8fc15">"Baldi's Basics - Baldi"</a> de <a href="https://sketchfab.com/funrecreations">funrecreations</a>, licencia <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-  <p>Hecho con devkitPro (libctru, citro3d, citro2d), makerom, bannertool y <a href="https://github.com/skyfloogle/pycgfx">pycgfx</a>.</p>
+  <p><strong>Baldi's Basics Classic</strong> © 2018–2019 Basically Games, created by Micah McGonigal (mystman12). This is an <strong>unofficial</strong> fan port, not affiliated with Basically Games or Nintendo.</p>
+  <p>Banner 3D model: <a href="https://sketchfab.com/3d-models/baldis-basics-baldi-c6dcdd0f36db4d3e9735262e92a8fc15">"Baldi's Basics - Baldi"</a> by <a href="https://sketchfab.com/funrecreations">funrecreations</a>, licensed under <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p>Built with devkitPro (libctru, citro3d, citro2d), makerom, bannertool and <a href="https://github.com/skyfloogle/pycgfx">pycgfx</a>.</p>
 </footer>
 
 </div>
@@ -244,13 +244,13 @@
     var url = document.getElementById('qr-url').href;
     var box = document.getElementById('qr');
     if (typeof qrcode !== 'function') {
-      box.textContent = 'No se ha podido cargar el QR. Usa el enlace de abajo.';
+      box.textContent = 'The QR code could not be loaded. Use the link below.';
       return;
     }
     var qr = qrcode(0, 'M');
     qr.addData(url);
     qr.make();
-    box.innerHTML = qr.createImgTag(6, 0, 'QR de la CIA');
+    box.innerHTML = qr.createImgTag(6, 0, 'QR code for the CIA');
   })();
 </script>
 </body>
