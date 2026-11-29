@@ -39,7 +39,24 @@
   }
   a { color: var(--green-dark); font-weight: 700; }
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
-  .wrap { image-rendering: auto; }
+  .wrap { image-rendering: auto; position: relative; z-index: 1; }
+
+  /* Characters hanging around the school, behind the content */
+  .page { position: relative; overflow: hidden; }
+  .chars img {
+    position: absolute; z-index: 0; pointer-events: none; user-select: none;
+    image-rendering: pixelated; height: auto;
+    filter: drop-shadow(4px 6px 0 rgba(0,0,0,.18));
+  }
+  .chars .left  { left:  max(6px, calc(50% - 490px - var(--w) - 24px)); }
+  .chars .right { right: max(6px, calc(50% - 490px - var(--w) - 24px)); }
+  .chars .baldi    { --w: 140px; width: 140px; top: 60px; }
+  .chars .playtime { --w: 200px; width: 200px; top: 20%; }
+  .chars .bully    { --w: 170px; width: 170px; top: 39%; }
+  .chars .sweep    { --w: 150px; width: 150px; top: 58%; transform: rotate(-8deg); }
+  .chars .prize    { --w: 160px; width: 160px; top: 78%; }
+  /* Without room at the sides they would sit under the content: hide them */
+  @media (max-width: 1180px) { .chars { display: none; } }
 
   header { padding: 40px 0 16px; text-align: center; }
   header img.logo { width: min(560px, 100%); height: auto; }
@@ -151,6 +168,14 @@
 </style>
 </head>
 <body>
+<div class="page">
+<div class="chars" aria-hidden="true">
+  <img class="baldi left" src="img/chars/baldi_wave.webp" alt="" width="138" height="249">
+  <img class="playtime right" src="img/chars/playtime.png" alt="" width="265" height="260" loading="lazy">
+  <img class="bully left" src="img/chars/bully.png" alt="" width="220" height="248" loading="lazy">
+  <img class="sweep right" src="img/chars/sweep.png" alt="" width="239" height="255" loading="lazy">
+  <img class="prize left" src="img/chars/prize.png" alt="" width="175" height="171" loading="lazy">
+</div>
 <div class="wrap">
 
 <header>
@@ -274,6 +299,7 @@
   <p>Built with devkitPro (libctru, citro3d, citro2d), makerom, bannertool and <a href="https://github.com/skyfloogle/pycgfx">pycgfx</a>.</p>
 </footer>
 
+</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
