@@ -14,6 +14,8 @@ port_3ds/*.cxi
 # El .3dsx y la .cia se publican como descarga en una Release, no en el repo.
 port_3ds/*.3dsx
 port_3ds/*.cia
+# Hashes de los archivos de la Release (tools/make_checksums.py): van a la Release.
+port_3ds/SHA256SUMS.txt
 
 # Pasos intermedios del banner (los regeneran tools/make_banner_model.py y
 # tools/make_cia_assets.py); se sube el resultado, cia/banner.cgfx.

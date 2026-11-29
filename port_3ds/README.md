@@ -188,6 +188,12 @@ instalador de CIA) y aparece en el menú HOME.
 - Version del titulo 1.4.3 (`CIA_VER` en el Makefile). makerom 0.19 pierde el
   "minor" (`-minor` cae en otro campo y `-ver` lo borra: saldria 1.0.3), asi
   que `tools/set_cia_version.py` la escribe en la TMD y el ticket de la CIA.
+- **Hashes de la Release:** `python tools/make_checksums.py` calcula el SHA-256
+  de `baldi3ds.cia` y `baldi3ds.3dsx`, escribe `SHA256SUMS.txt` (se sube a la
+  Release junto a ellos) y actualiza la tabla de la web (`docs/index.html`).
+  La CIA no sale igual en cada compilación (makerom mete datos que cambian),
+  así que hay que ejecutarlo con los archivos exactos que se suben, y no
+  recompilar después. El `.3dsx` sí es reproducible.
 - Para probar en Azahar sin instalar nada: `makerom -f cxi` con los mismos
   argumentos y abrir el `.cxi`.
 

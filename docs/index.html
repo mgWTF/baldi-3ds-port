@@ -29,8 +29,6 @@
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    /* The school's white brick wall (WhiteBrickWall.png), tiled at 2x and
-       kept pixelated like in the game */
     background: #d9d9d9 url("img/wall.png") repeat;
     background-size: 256px 256px;
     image-rendering: pixelated;
@@ -41,7 +39,6 @@
   }
   a { color: var(--green-dark); font-weight: 700; }
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
-  /* Only the background is pixelated; text and the SVG logo stay smooth */
   .wrap { image-rendering: auto; }
 
   header { padding: 40px 0 16px; text-align: center; }
@@ -85,7 +82,6 @@
     border-bottom: 4px solid var(--chalk); border-radius: 0; }
   h3 { font-size: 21px; margin: 24px 0 8px; }
 
-  /* Chalkboard with the QR code */
   .board {
     background: var(--board); color: var(--chalk);
     border: 14px solid var(--board-edge); border-radius: 10px;
@@ -109,7 +105,6 @@
     .board .steps { justify-self: stretch; }
   }
 
-  /* Screenshots: both screens, scaled up crisply */
   .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
   figure { margin: 0; text-align: center; }
   .console {
@@ -145,6 +140,9 @@
     background: #fff; font-family: inherit; font-weight: 700; font-size: 15px;
   }
 
+  .hashes { margin: 8px 0 4px; }
+  .hashes td { vertical-align: middle; }
+  code.hash { word-break: break-all; font-size: 14px; display: block; padding: 6px 8px; user-select: all; }
   footer {
     margin: 56px 0 40px; padding: 18px 24px; font-size: 15px; color: var(--muted);
     background: var(--card); border: 2px solid var(--ink); border-radius: 12px; box-shadow: var(--shadow);
@@ -158,7 +156,7 @@
 <header>
   <div class="logo-box"><img class="logo" src="img/title.svg" alt="Baldi's Basics in Education and Learning" width="606" height="169"></div>
   <div><span class="tag">Unofficial Nintendo 3DS port · Classic 1.4.3</span></div>
-  <p class="lead">The Baldi's Basics Classic you know, on your 3DS: the school in 3D on the top screen, notebooks and menus on the touch screen, and it runs on the original 3DS.</p>
+  <h1 class="lead">The Baldi's Basics Classic you know, on your 3DS</h1>
   <div class="buttons">
     <a class="btn primary" id="dl-cia" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">⬇ Download CIA <small>to install</small></a>
     <a class="btn" id="dl-3dsx" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.3dsx">⬇ .3dsx <small>Homebrew Launcher</small></a>
@@ -214,6 +212,29 @@
   <div class="note">
     <strong>You need:</strong> a 3DS with custom firmware (Luma3DS). For <strong>sound</strong>, your console needs
     <code>sdmc:/3ds/dspfirm.cdc</code>: dump it once with the <strong>DSP1</strong> app. Without it the game still runs, just silently.
+  </div>
+</section>
+
+<section aria-labelledby="verify-title">
+  <h2 id="verify-title">Verify your download</h2>
+  <div class="card">
+    <p style="margin-top:0">The only official files are the ones on this project's
+      <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest">GitHub Releases</a> page.
+      If you got the game anywhere else, check that its SHA-256 matches:</p>
+      <!-- CHECKSUMS:BEGIN (tools/make_checksums.py) -->
+      <table class="hashes">
+        <tr><td><code>baldi3ds.cia</code><br><small>31.1 MB</small></td><td><code class="hash">b703d0bed30710f4d769f0b9e45c0ae26c9a01250b66aa71549bb189f132a698</code></td></tr>
+        <tr><td><code>baldi3ds.3dsx</code><br><small>46.7 MB</small></td><td><code class="hash">701fe48f0fd38bf1cfac95af65252a0acf80def27c57f17cce80baa1327473ad</code></td></tr>
+      </table>
+      <!-- CHECKSUMS:END -->
+    <h3>How to check</h3>
+    <table>
+      <tr><td>Windows</td><td><code>Get-FileHash baldi3ds.cia</code> (PowerShell)</td></tr>
+      <tr><td>macOS</td><td><code>shasum -a 256 baldi3ds.cia</code></td></tr>
+      <tr><td>Linux</td><td><code>sha256sum baldi3ds.cia</code></td></tr>
+    </table>
+    <p style="margin-bottom:0">The release also includes <code>SHA256SUMS.txt</code>: next to the downloaded files,
+      <code>sha256sum -c SHA256SUMS.txt</code> checks both at once. If the hash doesn't match, don't install it.</p>
   </div>
 </section>
 
