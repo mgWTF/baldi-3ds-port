@@ -1,0 +1,3 @@
+--atlas -f rgb565 -z none
+testroom/bg.png
+testroom/white.png

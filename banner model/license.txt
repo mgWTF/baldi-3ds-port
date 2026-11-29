@@ -1,0 +1,11 @@
+Model Information:
+* title:	Baldi's Basics - Baldi
+* source:	https://sketchfab.com/3d-models/baldis-basics-baldi-c6dcdd0f36db4d3e9735262e92a8fc15
+* author:	funrecreations (https://sketchfab.com/funrecreations)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Baldi's Basics - Baldi" (https://sketchfab.com/3d-models/baldis-basics-baldi-c6dcdd0f36db4d3e9735262e92a8fc15) by funrecreations (https://sketchfab.com/funrecreations) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

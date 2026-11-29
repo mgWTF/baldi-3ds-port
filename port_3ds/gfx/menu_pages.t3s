@@ -1,0 +1,10 @@
+--atlas -f l4 -z none
+menu_pages/title_menu.png
+menu_pages/title_how.png
+menu_pages/title_options.png
+menu_pages/title_controls.png
+menu_pages/title_credits.png
+menu_pages/credits_1.png
+menu_pages/credits_2.png
+menu_pages/controls_1.png
+menu_pages/controls_2.png

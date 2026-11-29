@@ -1,0 +1,6 @@
+--atlas -f rgb565 -z none
+menu/top_warning.png
+menu/top_title.png
+menu/top_how.png
+menu/top_credits.png
+menu/top_win.png

@@ -1,0 +1,8 @@
+--atlas -f rgba5551 -z none
+school_tex/00_Door_0.png
+school_tex/01_Door_80.png
+school_tex/02_FacultyDoor_0.png
+school_tex/03_FacultyDoor_80.png
+school_tex/04_SwingDoor0.png
+school_tex/05_SwingDoor0_Locked.png
+school_tex/06_SwingDoor60.png
