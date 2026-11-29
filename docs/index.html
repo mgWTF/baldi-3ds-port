@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baldi's Basics 3DS</title>
+<meta name="description" content="Port no oficial de Baldi's Basics Classic 1.4.3 para Nintendo 3DS. Instálalo escaneando el QR con FBI.">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fdfdf8;
+    --ink: #1b1b1b;
+    --muted: #5b5b55;
+    --rule: #b9d3ee;
+    --margin: #e8a0a0;
+    --green: #11c900;
+    --green-dark: #0b8a00;
+    --red: #e8001c;
+    --board: #2f4a35;
+    --board-edge: #8a5a2b;
+    --chalk: #f4f4ec;
+    --card: #ffffff;
+    --shadow: 0 2px 0 rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    /* Hoja de cuaderno: renglones azules y margen rojo */
+    background-image:
+      linear-gradient(90deg, transparent 54px, var(--margin) 54px, var(--margin) 56px, transparent 56px),
+      repeating-linear-gradient(var(--paper) 0 31px, var(--rule) 31px 32px);
+    color: var(--ink);
+    font-family: "Comic Neue", "Comic Sans MS", "Comic Sans", cursive;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  a { color: var(--green-dark); font-weight: 700; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 0 72px; }
+  @media (max-width: 640px) {
+    body { background-image: repeating-linear-gradient(var(--paper) 0 31px, var(--rule) 31px 32px); }
+    .wrap { padding: 0 16px; }
+  }
+
+  header { padding: 40px 0 16px; text-align: center; }
+  header img.logo { width: min(560px, 100%); height: auto; }
+  .tag {
+    display: inline-block; margin-top: 8px; padding: 4px 14px;
+    background: var(--card); border: 2px solid var(--ink); border-radius: 999px;
+    font-weight: 700; font-size: 16px;
+  }
+  .lead { max-width: 640px; margin: 16px auto 0; font-size: 20px; }
+
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 24px 0 8px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border: 3px solid var(--ink); border-radius: 12px;
+    background: var(--card); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 18px;
+    box-shadow: 4px 4px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+  }
+  .btn:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ink); }
+  .btn:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.primary { background: var(--green); }
+  .btn small { font-weight: 400; font-size: 14px; color: var(--muted); }
+  .btn.primary small { color: #0e3d09; }
+
+  section { margin: 48px 0; }
+  h2 {
+    font-size: 30px; margin: 0 0 16px; display: inline-block;
+    border-bottom: 4px solid var(--red); line-height: 1.2;
+  }
+  h3 { font-size: 21px; margin: 24px 0 8px; }
+
+  /* Pizarra con el QR */
+  .board {
+    background: var(--board); color: var(--chalk);
+    border: 14px solid var(--board-edge); border-radius: 10px;
+    box-shadow: inset 0 0 40px rgba(0,0,0,.35), var(--shadow);
+    padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center;
+  }
+  .board h2 { border-color: var(--chalk); color: var(--chalk); }
+  .qr {
+    background: #fff; padding: 14px; border-radius: 8px; width: 244px; height: 244px;
+    display: grid; place-items: center;
+    color: var(--ink); font-size: 15px; text-align: center;
+  }
+  .qr img, .qr canvas { width: 216px; height: 216px; image-rendering: pixelated; }
+  .board ol { margin: 0; padding-left: 22px; }
+  .board li { margin: 6px 0; }
+  .board code { background: rgba(255,255,255,.12); color: var(--chalk); }
+  .url { font-size: 14px; word-break: break-all; opacity: .85; margin-top: 12px; }
+  .url a { color: var(--chalk); font-weight: 400; }
+  @media (max-width: 720px) {
+    .board { grid-template-columns: 1fr; justify-items: center; padding: 20px; border-width: 10px; }
+    .board .steps { justify-self: stretch; }
+  }
+
+  /* Capturas: las dos pantallas, a escala entera para que se vean nitidas */
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  figure { margin: 0; text-align: center; }
+  .console {
+    background: #222; border-radius: 14px; padding: 10px; box-shadow: var(--shadow);
+  }
+  .console img { width: 100%; height: auto; display: block; image-rendering: pixelated; border-radius: 4px; }
+  figcaption { margin-top: 8px; font-size: 16px; color: var(--muted); }
+
+  .card {
+    background: var(--card); border: 2px solid var(--ink); border-radius: 12px;
+    padding: 20px 24px; box-shadow: var(--shadow);
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  .card ol, .card ul { padding-left: 22px; margin: 8px 0 0; }
+  .card li { margin: 4px 0; }
+  code {
+    font-family: ui-monospace, Consolas, monospace; font-size: .85em;
+    background: #f0f0e8; padding: 1px 6px; border-radius: 4px;
+  }
+  .note { border-left: 6px solid var(--red); background: #fff6f6; padding: 12px 16px; border-radius: 6px; margin-top: 16px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 7px 8px; border-bottom: 1px dashed #c8c8c0; vertical-align: top; }
+  td:first-child { white-space: nowrap; width: 1%; padding-right: 16px; }
+  kbd {
+    display: inline-block; min-width: 1.7em; text-align: center; padding: 1px 7px;
+    border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 7px;
+    background: #fff; font-family: inherit; font-weight: 700; font-size: 15px;
+  }
+
+  footer { padding: 32px 0 56px; font-size: 15px; color: var(--muted); border-top: 3px solid var(--ink); margin-top: 56px; }
+  footer p { margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img class="logo" src="img/title.svg" alt="Baldi's Basics in Education and Learning" width="606" height="169">
+  <div><span class="tag">Port no oficial para Nintendo 3DS · Classic 1.4.3</span></div>
+  <p class="lead">El Baldi's Basics Classic de siempre, en tu 3DS: la escuela en 3D arriba, el cuaderno y los menús en la pantalla táctil, y funciona en la 3DS original.</p>
+  <div class="buttons">
+    <a class="btn primary" id="dl-cia" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">⬇ Descargar CIA <small>para instalar</small></a>
+    <a class="btn" id="dl-3dsx" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.3dsx">⬇ .3dsx <small>Homebrew Launcher</small></a>
+    <a class="btn" href="https://github.com/mgWTF/baldi-3ds-port">Código en GitHub</a>
+  </div>
+</header>
+
+<section aria-labelledby="qr-title">
+  <div class="board">
+    <div class="qr" id="qr" role="img" aria-label="Código QR de la descarga de la CIA"></div>
+    <div class="steps">
+      <h2 id="qr-title">Instálalo con el QR</h2>
+      <ol>
+        <li>Abre <strong>FBI</strong> en tu 3DS.</li>
+        <li>Entra en <strong>Remote Install</strong> → <strong>Scan QR Code</strong>.</li>
+        <li>Apunta la cámara a este código y confirma la instalación.</li>
+        <li>Vuelve al menú HOME: Baldi te estará esperando.</li>
+      </ol>
+      <p class="url">Enlace del QR: <a id="qr-url" href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia</a></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="shots-title">
+  <h2 id="shots-title">Capturas</h2>
+  <div class="shots">
+    <figure><div class="console"><img src="img/main.png" alt="Menú principal: portada arriba, botones Start y Menu en la pantalla táctil" width="400" height="480" loading="lazy"></div><figcaption>Menú principal</figcaption></figure>
+    <figure><div class="console"><img src="img/play.png" alt="Elección de modo: Story y Endless" width="400" height="480" loading="lazy"></div><figcaption>Story o Endless</figcaption></figure>
+    <figure><div class="console"><img src="img/school.png" alt="Baldi en el pasillo de la escuela, con la pizarra de cuadernos abajo" width="400" height="480" loading="lazy"></div><figcaption>Bienvenido a la escuela</figcaption></figure>
+    <figure><div class="console"><img src="img/hall.png" alt="Pasillo con puertas y un cartel" width="400" height="480" loading="lazy"></div><figcaption>Busca los 7 cuadernos</figcaption></figure>
+  </div>
+</section>
+
+<section aria-labelledby="install-title">
+  <h2 id="install-title">Instalación</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>CIA (recomendado)</h3>
+      <ol>
+        <li>Escanea el QR con FBI, o descarga la <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.cia">CIA</a>, cópiala a la SD e instálala con FBI.</li>
+        <li>Aparece en el menú HOME con su banner 3D y su sonido.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>.3dsx</h3>
+      <ol>
+        <li>Descarga el <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest/download/baldi3ds.3dsx">.3dsx</a>.</li>
+        <li>Cópialo a la carpeta <code>/3ds/</code> de la SD.</li>
+        <li>Ábrelo desde el Homebrew Launcher.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="note">
+    <strong>Necesitas:</strong> una 3DS con custom firmware (Luma3DS). Para que haya <strong>sonido</strong>, tu consola necesita
+    <code>sdmc:/3ds/dspfirm.cdc</code>: se crea una vez con la app <strong>DSP1</strong>. Sin él, el juego funciona pero en silencio.
+  </div>
+</section>
+
+<section aria-labelledby="controls-title">
+  <h2 id="controls-title">Controles</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>En la escuela</h3>
+      <table>
+        <tr><td><kbd>○</kbd> Circle Pad</td><td>Moverse</td></tr>
+        <tr><td><kbd>✚</kbd> ↑ ↓</td><td>Avanzar / retroceder</td></tr>
+        <tr><td><kbd>L</kbd> <kbd>R</kbd></td><td>Girar</td></tr>
+        <tr><td><kbd>B</kbd></td><td>Correr (mantener)</td></tr>
+        <tr><td><kbd>Y</kbd></td><td>Mirar atrás (mantener)</td></tr>
+        <tr><td><kbd>A</kbd></td><td>Interactuar · saltar a la comba</td></tr>
+        <tr><td><kbd>X</kbd></td><td>Usar objeto</td></tr>
+        <tr><td><kbd>✚</kbd> ← →</td><td>Cambiar de objeto</td></tr>
+        <tr><td><kbd>START</kbd></td><td>Pausa</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Cuaderno, pausa y menús</h3>
+      <table>
+        <tr><td>Cuaderno</td><td>Táctil, o <kbd>A</kbd> OK · <kbd>B</kbd> borrar · <kbd>X</kbd> − · <kbd>Y</kbd> 0</td></tr>
+        <tr><td>Pausa</td><td><kbd>Y</kbd> salir · <kbd>B</kbd> seguir jugando</td></tr>
+        <tr><td>Menús</td><td>Táctil, cursor con el Circle Pad + <kbd>A</kbd>, o cruceta + <kbd>A</kbd> · <kbd>B</kbd> volver</td></tr>
+        <tr><td>New 3DS</td><td><kbd>ZR</kbd> correr · <kbd>ZL</kbd> mirar atrás · C-Stick girar</td></tr>
+      </table>
+      <p style="margin:12px 0 0">También los tienes dentro del juego, en <strong>Menu → Controls</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Baldi's Basics Classic</strong> © 2018–2019 Basically Games, creado por Micah McGonigal (mystman12). Este es un port hecho por fans, <strong>no oficial</strong> y sin relación con Basically Games ni con Nintendo.</p>
+  <p>Modelo 3D del banner: <a href="https://sketchfab.com/3d-models/baldis-basics-baldi-c6dcdd0f36db4d3e9735262e92a8fc15">"Baldi's Basics - Baldi"</a> de <a href="https://sketchfab.com/funrecreations">funrecreations</a>, licencia <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p>Hecho con devkitPro (libctru, citro3d, citro2d), makerom, bannertool y <a href="https://github.com/skyfloogle/pycgfx">pycgfx</a>.</p>
+</footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+  (function () {
+    var url = document.getElementById('qr-url').href;
+    var box = document.getElementById('qr');
+    if (typeof qrcode !== 'function') {
+      box.textContent = 'No se ha podido cargar el QR. Usa el enlace de abajo.';
+      return;
+    }
+    var qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    box.innerHTML = qr.createImgTag(6, 0, 'QR de la CIA');
+  })();
+</script>
+</body>
+</html>
