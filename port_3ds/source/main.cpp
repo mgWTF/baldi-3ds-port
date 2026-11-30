@@ -16,6 +16,8 @@
 #include "baldi_wave_t3x.h"
 #include "door_data.h"
 #include "school_t3x.h"
+#include "posters_t3x.h"
+#include "poster_data.h"
 #include "school_geometry.h"
 #include "doors_t3x.h"
 #include "doors.h"
@@ -57,6 +59,10 @@ static size_t s_skyCount;
 static size_t s_entranceFirst;   // quads de las salidas (EntranceScript), mismo VBO
 static C3D_Tex s_schoolAtlasTex;
 static Tex3DS_Texture s_schoolAtlasT3x;
+// Posteres a 200x200 en su propio atlas (tools/make_poster_atlas.py), en la
+// unidad de textura 1. El alfa de cada vertice elige: 1 = escuela, 0 = poster.
+static C3D_Tex s_posterAtlasTex;
+static Tex3DS_Texture s_posterAtlasT3x;
 
 static DVLB_s* s_spriteDvlb;
 static shaderProgram_s s_spriteProgram;
@@ -125,8 +131,11 @@ static void AtlasUv(const Tex3DS_SubTexture* sub, float u, float v, float out[2]
 // Escribe los 6 vertices (2 triangulos) de un quad del atlas en s_vbo[n..].
 static size_t AppendQuad(const GeoQuad& quad, float scale, size_t n)
 {
-	const Tex3DS_SubTexture* sub =
-		Tex3DS_GetSubTexture(s_schoolAtlasT3x, (size_t)quad.tex);
+	// Los posteres salen de su atlas (unidad 1); el resto, del de la escuela.
+	const int poster = (quad.tex >= 0 && quad.tex < kSchoolTextures_count) ? kPosterOfTex[quad.tex] : -1;
+	const Tex3DS_SubTexture* sub = poster >= 0
+		? Tex3DS_GetSubTexture(s_posterAtlasT3x, (size_t)poster)
+		: Tex3DS_GetSubTexture(s_schoolAtlasT3x, (size_t)quad.tex);
 	const int idx[6] = {0, 1, 2, 0, 2, 3};
 	for (int k = 0; k < 6; ++k) {
 		const int i = idx[k];
@@ -137,7 +146,9 @@ static size_t AppendQuad(const GeoQuad& quad, float scale, size_t n)
 		s_vbo[n].color[0] = quad.color[0];
 		s_vbo[n].color[1] = quad.color[1];
 		s_vbo[n].color[2] = quad.color[2];
-		s_vbo[n].color[3] = quad.color[3];
+		// El alfa del material no se usa (el alfa sale de la textura): aqui
+		// elige el atlas en SchoolRender (1 = escuela, 0 = posteres).
+		s_vbo[n].color[3] = poster >= 0 ? 0.0f : 1.0f;
 		++n;
 	}
 	return n;
@@ -154,6 +165,12 @@ static void SchoolInit()
 		svcBreak(USERBREAK_PANIC);
 	C3D_TexSetFilter(&s_schoolAtlasTex, GPU_NEAREST, GPU_NEAREST);
 	C3D_TexSetWrap(&s_schoolAtlasTex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
+	s_posterAtlasT3x = Tex3DS_TextureImport(posters_t3x, posters_t3x_size,
+	                                        &s_posterAtlasTex, NULL, false);
+	if (!s_posterAtlasT3x || Tex3DS_GetNumSubTextures(s_posterAtlasT3x) != (size_t)kPosterCount)
+		svcBreak(USERBREAK_PANIC);
+	C3D_TexSetFilter(&s_posterAtlasTex, GPU_NEAREST, GPU_NEAREST);
+	C3D_TexSetWrap(&s_posterAtlasTex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
 
 	// VBO: 6 vertices por quad (ya teselado segun _MainTex scale). Al final
 	// van las 6 caras del skybox, escaladas para quedar dentro del far plane.
@@ -326,16 +343,25 @@ static void SchoolRender(const Camera& cam, const bool* entranceMap, bool ambien
 	// el _Color del material, p.ej. 0.48 en las variantes oscuras). El alfa
 	// sale solo de la textura para que _Color.a no recorte nada.
 	C3D_TexBind(0, &s_schoolAtlasTex);
-	C3D_TexEnv* env = C3D_GetTexEnv(0);
-	C3D_TexEnvInit(env);
-	C3D_TexEnvSrc(env, C3D_RGB, GPU_TEXTURE0, GPU_PRIMARY_COLOR, GPU_PRIMARY_COLOR);
-	C3D_TexEnvFunc(env, C3D_RGB, GPU_MODULATE);
-	C3D_TexEnvSrc(env, C3D_Alpha, GPU_TEXTURE0, GPU_PRIMARY_COLOR, GPU_PRIMARY_COLOR);
-	C3D_TexEnvFunc(env, C3D_Alpha, GPU_REPLACE);
+	C3D_TexBind(1, &s_posterAtlasTex);
 	// citro2d (C2D_Prepare en HudRender) configura etapas extra del texenv
 	// para tintes/circulos; dejarlas en "PREVIOUS" para que no alteren la
 	// escuela, las puertas ni Baldi.
 	for (int stage = 1; stage < 6; ++stage) C3D_TexEnvInit(C3D_GetTexEnv(stage));
+	// Etapa 0: atlas segun el alfa del vertice (1 = escuela, 0 = posteres).
+	C3D_TexEnv* env = C3D_GetTexEnv(0);
+	C3D_TexEnvInit(env);
+	C3D_TexEnvSrc(env, C3D_Both, GPU_TEXTURE0, GPU_TEXTURE1, GPU_PRIMARY_COLOR);
+	C3D_TexEnvOpRgb(env, GPU_TEVOP_RGB_SRC_COLOR, GPU_TEVOP_RGB_SRC_COLOR, GPU_TEVOP_RGB_SRC_ALPHA);
+	C3D_TexEnvOpAlpha(env, GPU_TEVOP_A_SRC_ALPHA, GPU_TEVOP_A_SRC_ALPHA, GPU_TEVOP_A_SRC_ALPHA);
+	C3D_TexEnvFunc(env, C3D_Both, GPU_INTERPOLATE);
+	// Etapa 1: por el color del material (p.ej. 0.48 en las variantes
+	// oscuras). El alfa se queda el de la textura, para el alpha test.
+	C3D_TexEnv* mat = C3D_GetTexEnv(1);
+	C3D_TexEnvSrc(mat, C3D_RGB, GPU_PREVIOUS, GPU_PRIMARY_COLOR, GPU_PRIMARY_COLOR);
+	C3D_TexEnvFunc(mat, C3D_RGB, GPU_MODULATE);
+	C3D_TexEnvSrc(mat, C3D_Alpha, GPU_PREVIOUS, GPU_PRIMARY_COLOR, GPU_PRIMARY_COLOR);
+	C3D_TexEnvFunc(mat, C3D_Alpha, GPU_REPLACE);
 	// citro2d puede dejar blending activo; la escuela se dibuja opaca.
 	C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD,
 	               GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
@@ -389,7 +415,7 @@ static void SchoolRender(const Camera& cam, const bool* entranceMap, bool ambien
 	// Legacy Diffuse se iluminan solo con el ambiente, asi que quedan con el
 	// canal rojo. El cielo (ya dibujado) no cambia.
 	if (ambientRed) {
-		C3D_TexEnv* red = C3D_GetTexEnv(1);
+		C3D_TexEnv* red = C3D_GetTexEnv(2);
 		C3D_TexEnvInit(red);
 		C3D_TexEnvSrc(red, C3D_RGB, GPU_PREVIOUS, GPU_CONSTANT, GPU_PRIMARY_COLOR);
 		C3D_TexEnvFunc(red, C3D_RGB, GPU_MODULATE);
@@ -413,6 +439,10 @@ static void SchoolRender(const Camera& cam, const bool* entranceMap, bool ambien
 	C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER, s_uModelView, &modelView);
 	C3D_CullFace(GPU_CULL_NONE);
 	C3D_TexEnvInit(C3D_GetTexEnv(1));   // sprites (Sprites-Default) sin tinte
+	C3D_TexEnvInit(C3D_GetTexEnv(2));
+	// La unidad 1 se queda con el atlas de posteres: el resto (puertas,
+	// sprites, citro2d) solo lee TEXTURE0. No desatarla con C3D_TexBind(1,
+	// NULL): esta version de citro3d no admite NULL (lee la direccion 0xC).
 }
 
 static void SchoolExit()
@@ -423,6 +453,8 @@ static void SchoolExit()
 	C3D_TexDelete(&s_baldiTex);
 	Tex3DS_TextureFree(s_schoolAtlasT3x);
 	C3D_TexDelete(&s_schoolAtlasTex);
+	Tex3DS_TextureFree(s_posterAtlasT3x);
+	C3D_TexDelete(&s_posterAtlasTex);
 	linearFree(s_spriteVbo);
 	shaderProgramFree(&s_spriteProgram);
 	DVLB_Free(s_spriteDvlb);

@@ -1,6 +1,7 @@
 ; Vertex shader para la geometria estatica de School.unity.
 ; Entrada: v0 = posicion (float3), v1 = color (float4), v2 = UV del atlas (float2)
-; Salida: posicion recortada, color del material y texcoord0.
+; Salida: posicion recortada, color del material y texcoord0/texcoord1 (la
+; misma UV: la unidad 1 lleva el atlas de posteres, ver SchoolRender).
 
 .fvec projection[4], modelView[4]
 
@@ -10,6 +11,7 @@
 
 .out outpos position
 .out outtc0 texcoord0
+.out outtc1 texcoord1
 .out outclr color
 
 .alias inpos v0
@@ -31,6 +33,7 @@
 	dp4 outpos.w, projection[3], r1
 
 	mov outtc0, inuv
+	mov outtc1, inuv
 	mov outclr, incol
 	end
 .end

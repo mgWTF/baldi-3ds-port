@@ -13,7 +13,6 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 Remove-Item (Join-Path $out '*.png') -ErrorAction SilentlyContinue
 
 # --- Imagenes originales ---
-Copy-Item (Join-Path $srcYctp 'YCTP2_NoButtons.png') (Join-Path $out 'yctp.png') -Force
 Copy-Item (Join-Path $srcYctp 'Check.png')           (Join-Path $out 'check.png') -Force
 Copy-Item (Join-Path $srcYctp 'X.png')               (Join-Path $out 'x.png') -Force
 Copy-Item (Join-Path $srcYctp 'Baldi\Frown\Bald_Frown0000.png') (Join-Path $out 'baldi_frown.png') -Force
@@ -63,9 +62,8 @@ for ($code = 32; $code -le 126; $code++) {
 $brush.Dispose(); $font.Dispose(); $collection.Dispose()
 
 # --- Recetas tex3ds ---
-# El fondo va aparte: 1024x768 no cabe junto al resto en un Atlas de 1024^2.
-[System.IO.File]::WriteAllLines((Join-Path $gfx 'yctp_bg.t3s'),
-    @('-f rgba5551 -z none', 'yctp/yctp.png'), (New-Object System.Text.UTF8Encoding($false)))
+# El aparato (yctp_bg.t3s + yctp/pad.png) lo genera tools/make_yctp_pad.py:
+# sin antena ni altavoz y recortado para la pantalla baja entera.
 
 # Orden fijo de indices en yctp_ui.t3x (ver hud.cpp):
 # 0..94   = ASCII 32..126
@@ -80,4 +78,4 @@ $extra = @('yctp/key_0.png','yctp/key_1.png','yctp/key_2.png','yctp/key_3.png','
     ($uiLines + $extra), (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host "Recursos YCTP generados en $out"
-Write-Host "Recetas: yctp_bg.t3s, yctp_ui.t3s"
+Write-Host "Receta: yctp_ui.t3s"

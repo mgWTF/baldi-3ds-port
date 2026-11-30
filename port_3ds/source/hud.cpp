@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "yctp_bg_t3x.h"
+#include "yctp_pad.h"
 #include "yctp_ui_t3x.h"
 #include "yctp_baldi_t3x.h"
 #include "hud_t3x.h"
@@ -17,40 +18,32 @@
 
 namespace bb {
 
-// Posiciones scaling 800x600 -> 320x240 (factor 0.4) del MathGame.prefab.
-// x = 160 + ux*0.4, y = 120 - uy*0.4.
+// MathGame.prefab (canvas 800x600, origen en el centro, Y hacia arriba) en la
+// pantalla baja. El aparato va a pantalla completa (cambio del port, primera
+// critica): tools/make_yctp_pad.py le quita la antena y el altavoz y recorta
+// su caja de YCTP2_NoButtons.png, que aqui se estira a 320x240. Todo lo demas
+// sigue la misma transformacion, asi que queda igual que en el original pero
+// mas grande (teclas de ~25x32 px en vez de 20x20).
+//   imagen: ix = W/2 + ux * W/800,  iy = H/2 - uy * H/600
+//   pantalla: x = (ix - cropX) * 320/cropW,  y = (iy - cropY) * 240/cropH
+static const float kPadKx = (kPadImageW / 800.0f) * (320.0f / kPadCropW);
+static const float kPadKy = (kPadImageH / 600.0f) * (240.0f / kPadCropH);
+static const float kPadOx = (kPadImageW * 0.5f - kPadCropX) * (320.0f / kPadCropW);
+static const float kPadOy = (kPadImageH * 0.5f - kPadCropY) * (240.0f / kPadCropH);
+#define BB_KEY(ux, uy, size, id) { (short)(kPadOx + (ux) * kPadKx - (size) * kPadKx * 0.5f), \
+                                   (short)(kPadOy - (uy) * kPadKy - (size) * kPadKy * 0.5f), \
+                                   (short)((size) * kPadKx), (short)((size) * kPadKy), (id) }
 const UiButton kMathButtons[] = {
-	{ (short)(160 + 223.5f*0.4f - 51.5f*0.2f), (short)(120 - 10.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 1 },
-	{ (short)(160 + 274.5f*0.4f - 51.5f*0.2f), (short)(120 - 10.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 2 },
-	{ (short)(160 + 325.5f*0.4f - 51.5f*0.2f), (short)(120 - 10.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 3 },
-
-	{ (short)(160 + 223.5f*0.4f - 51.5f*0.2f), (short)(120 - 61.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 4 },
-	{ (short)(160 + 274.5f*0.4f - 51.5f*0.2f), (short)(120 - 61.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 5 },
-	{ (short)(160 + 325.5f*0.4f - 51.5f*0.2f), (short)(120 - 61.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 6 },
-
-	{ (short)(160 + 223.5f*0.4f - 51.5f*0.2f), (short)(120 - 112.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 7 },
-	{ (short)(160 + 274.5f*0.4f - 51.5f*0.2f), (short)(120 - 112.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 8 },
-	{ (short)(160 + 325.5f*0.4f - 51.5f*0.2f), (short)(120 - 112.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 9 },
-
-	{ (short)(160 + 223.5f*0.4f - 51.5f*0.2f), (short)(120 + 41.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), -2 }, // C
-	{ (short)(160 + 274.5f*0.4f - 51.5f*0.2f), (short)(120 + 41.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), 0 },
-	{ (short)(160 + 325.5f*0.4f - 51.5f*0.2f), (short)(120 + 41.0f*0.4f - 51.5f*0.2f),
-	  (short)(51.5f*0.4f), (short)(51.5f*0.4f), -1 }, // -
-
-	{ (short)(160 + 274.5f*0.4f - 154.5f*0.2f), (short)(120 + 143.0f*0.4f - 154.5f*0.2f),
-	  (short)(154.5f*0.4f), (short)(154.5f*0.4f), -3 } // OK
+	BB_KEY(223.5f, 10.0f, 51.5f, 1), BB_KEY(274.5f, 10.0f, 51.5f, 2), BB_KEY(325.5f, 10.0f, 51.5f, 3),
+	BB_KEY(223.5f, 61.0f, 51.5f, 4), BB_KEY(274.5f, 61.0f, 51.5f, 5), BB_KEY(325.5f, 61.0f, 51.5f, 6),
+	BB_KEY(223.5f, 112.0f, 51.5f, 7), BB_KEY(274.5f, 112.0f, 51.5f, 8), BB_KEY(325.5f, 112.0f, 51.5f, 9),
+	BB_KEY(223.5f, -41.0f, 51.5f, -2), BB_KEY(274.5f, -41.0f, 51.5f, 0), BB_KEY(325.5f, -41.0f, 51.5f, -1),
+	// OK es redondo: cuadrado (sin deformar) y centrado en su sitio.
+	{ (short)(kPadOx + 274.5f * kPadKx - 154.5f * kPadKx * 0.5f),
+	  (short)(kPadOy + 143.0f * kPadKy - 154.5f * kPadKx * 0.5f),
+	  (short)(154.5f * kPadKx), (short)(154.5f * kPadKx), -3 }
 };
+#undef BB_KEY
 const int kMathButtonCount = (int)(sizeof(kMathButtons) / sizeof(kMathButtons[0]));
 
 // Indices dentro de yctp_ui.t3x (orden fijado por make_yctp_assets.ps1).
@@ -134,13 +127,21 @@ static void DrawImage(size_t index, float x, float y, float w, float h, float de
 struct UiRect { float x, y, w, h; };
 static UiRect PrefabRect(float cx, float cy, float w, float h)
 {
-	const float k = 0.4f;  // 320/800 = 240/600
 	UiRect r;
-	r.w = w * k;
-	r.h = h * k;
-	r.x = 160.0f + cx * k - r.w * 0.5f;
-	r.y = 120.0f - cy * k - r.h * 0.5f;
+	r.w = w * kPadKx;
+	r.h = h * kPadKy;
+	r.x = kPadOx + cx * kPadKx - r.w * 0.5f;
+	r.y = kPadOy - cy * kPadKy - r.h * 0.5f;
 	return r;
+}
+
+// Las imagenes que no deben deformarse (marcas, Baldi) van cuadradas,
+// centradas en su rectangulo.
+static UiRect SquareIn(const UiRect& r)
+{
+	const float s = r.w < r.h ? r.w : r.h;
+	UiRect q = { r.x + (r.w - s) * 0.5f, r.y + (r.h - s) * 0.5f, s, s };
+	return q;
 }
 
 static void DrawGlyph(char c, float x, float y, float cell, float depth,
@@ -320,7 +321,7 @@ bool HudInput(u32 down, const touchPosition& touch, Game& game, MathGame& math)
 static void DrawPad()
 {
 	if (!s_bgSheet) return;
-	// YCTP (800x600 en el canvas) = pantalla baja completa. Su PNG tiene
+	// El aparato (sin antena ni altavoz) a pantalla completa. Su PNG tiene
 	// huecos transparentes para resultados, enunciado, Baldi y respuesta.
 	C2D_Sprite sprite;
 	C2D_SpriteFromSheet(&sprite, s_bgSheet, 0);
@@ -346,7 +347,7 @@ static void DrawResults(const MathGame& math)
 	const float rel[3][2] = { { 0.0f, 55.0f }, { -4.4f, 0.6f }, { -6.5f, -57.7f } };
 	for (int i = 0; i < 3; ++i) {
 		if (math.results[i] == 0) continue;
-		const UiRect r = PrefabRect(bgX + rel[i][0], bgY + rel[i][1], 53.0f, 53.0f);
+		const UiRect r = SquareIn(PrefabRect(bgX + rel[i][0], bgY + rel[i][1], 53.0f, 53.0f));
 		DrawImage(math.results[i] == 1 ? UI_CHECK : UI_X, r.x, r.y, r.w, r.h, kDepthContent);
 	}
 }
@@ -360,7 +361,7 @@ static void DrawQuestion(const MathGame& math)
 	const UiRect bg = PrefabRect(23.0f, 30.0f, 350.0f, 175.0f);
 	C2D_DrawRectSolid(bg.x, bg.y, kDepthPanel, bg.w, bg.h, C2D_Color32(255, 255, 255, 255));
 	const UiRect text = PrefabRect(23.0f - 14.9f, 30.0f, 296.0f, 175.0f);
-	const float cell = 30.0f * 0.4f;
+	const float cell = 30.0f * kPadKx;
 	DrawTextTopLeft(math.question,  text, cell, kDepthContent);
 	DrawTextTopLeft(math.question2, text, cell, kDepthContent);
 	DrawTextTopLeft(math.question3, text, cell, kDepthContent);
@@ -377,7 +378,7 @@ static void DrawAnswerField(const MathGame& math)
 	const UiRect area = PrefabRect(32.4f, -101.5f, 230.0f, 77.0f);
 
 	if (math.answer[0]) {
-		float cell = 66.0f * 0.4f;
+		float cell = 66.0f * kPadKx;
 		const size_t len = std::strlen(math.answer);
 		// La 3DS no hace scroll del campo: reducir si no cabe.
 		while (cell > 8.0f && TextWidth(math.answer, len, cell) > area.w) cell -= 1.0f;
@@ -386,7 +387,7 @@ static void DrawAnswerField(const MathGame& math)
 		C2D_ImageTint gray;
 		// 50% de (50,50,50) sobre blanco = (152,152,152).
 		C2D_PlainImageTint(&gray, C2D_Color32(152, 152, 152, 255), 1.0f);
-		const float cell = 28.0f * 0.4f;
+		const float cell = 28.0f * kPadKx;
 		const char* ph = "ENTER ANSWER";
 		DrawTextLine(ph, std::strlen(ph), area.x, area.y + (area.h - cell) * 0.5f,
 		             cell, kDepthContent, &gray);
@@ -398,7 +399,7 @@ static void DrawBaldiFeed(const MathGame& math)
 	// BaldiFeed: (-180, -110) 110x110. El fondo negro es YCTPBG.
 	const int frame = math.FeedFrame();
 	if (frame < 0 || !s_feedSheet) return;     // modo spoop: fuera de la pantalla
-	const UiRect r = PrefabRect(-180.0f, -110.0f, 110.0f, 110.0f);
+	const UiRect r = SquareIn(PrefabRect(-180.0f, -110.0f, 110.0f, 110.0f));
 	C2D_Sprite sprite;
 	C2D_SpriteFromSheet(&sprite, s_feedSheet, (size_t)frame);
 	C2D_SpriteSetPos(&sprite, r.x, r.y);
@@ -515,30 +516,39 @@ static void RenderGameHud(const Game& game)
 			C2D_DrawSprite(&frame);
 		}
 
-		// ItemText: (-10, -65) 200x50, 18 pt, alineado arriba a la derecha.
-		// En el original es negro; sobre la pizarra se escribe en tiza.
-		const UiRect tr = InvRect(-10.0f, -65.0f, 200.0f, 50.0f);
+		// ItemText (nombre del item seleccionado). En el original va bajo el
+		// inventario, a 18 pt y alineado a la derecha; a escala 0.5 quedaba en
+		// 9 px y costaba leerlo (primera critica). Aqui va en grande y centrado
+		// en el hueco libre de la pizarra, entre el inventario y la barra de
+		// estamina, partido por palabras. En tiza sobre la pizarra.
 		const char* name = ItemName(game.item[game.itemSelected]);
-		const float cell = 18.0f * 0.5f;
-		char line[64];
-		size_t used = 0;
-		float y = tr.y;
+		const float cell = 15.0f;
+		const float maxW = 262.0f;
+		const float areaTop = 106.0f, areaBottom = 172.0f;
+		char lines[3][64];
+		size_t lens[3] = { 0, 0, 0 };
+		int count = 0;
 		const char* q = name;
-		while (true) {
+		while (*q && count < 3) {
 			const char* w = q;
 			while (*q && *q != ' ') ++q;
 			const size_t wl = (size_t)(q - w);
-			if (used && TextWidth(line, used, cell) + GlyphAdvance(cell) + TextWidth(w, wl, cell) > tr.w) {
-				DrawTextLine(line, used, tr.x + tr.w - TextWidth(line, used, cell), y, cell, kHudDepthText, &chalk);
-				y += cell * 1.25f;
-				used = 0;
+			size_t& used = lens[count];
+			if (used && TextWidth(lines[count], used, cell) + GlyphAdvance(cell) + TextWidth(w, wl, cell) > maxW) {
+				if (count == 2) break;
+				++count;
 			}
-			if (used && used + 1 < sizeof(line)) line[used++] = ' ';
-			if (used + wl < sizeof(line)) { std::memcpy(line + used, w, wl); used += wl; }
-			if (!*q) break;
-			++q;
+			size_t& cur = lens[count];
+			if (cur && cur + 1 < sizeof(lines[0])) lines[count][cur++] = ' ';
+			if (cur + wl < sizeof(lines[0])) { std::memcpy(lines[count] + cur, w, wl); cur += wl; }
+			if (*q) ++q;
 		}
-		DrawTextLine(line, used, tr.x + tr.w - TextWidth(line, used, cell), y, cell, kHudDepthText, &chalk);
+		const int n = count + 1;
+		const float lineH = cell * 1.25f;
+		float y = areaTop + ((areaBottom - areaTop) - lineH * (float)n) * 0.5f;
+		for (int i = 0; i < n; ++i, y += lineH)
+			DrawTextLine(lines[i], lens[i], 160.0f - TextWidth(lines[i], lens[i], cell) * 0.5f, y, cell,
+			             kHudDepthText, &chalk);
 	}
 
 	if (game.stamina < 0.0f) {

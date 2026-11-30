@@ -162,6 +162,29 @@
     background: #fff; font-family: inherit; font-weight: 700; font-size: 15px;
   }
 
+  /* What's new: one card per update, before/after pairs */
+  .update .date {
+    display: inline-block; font-weight: 700; font-size: 15px; padding: 2px 12px;
+    background: var(--green); border: 2px solid var(--ink); border-radius: 999px;
+  }
+  .update h3 { margin: 12px 0 4px; }
+  .update > p { margin: 4px 0 0; }
+  .change { margin-top: 22px; padding-top: 18px; border-top: 2px dashed #c8c8c0; }
+  .change h4 { font-size: 19px; margin: 0 0 4px; }
+  .change p { margin: 0 0 12px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .compare figure { display: flex; flex-direction: column; align-items: flex-start; }
+  .compare img {
+    width: 100%; height: auto; display: block; image-rendering: pixelated;
+    border: 2px solid var(--ink); border-radius: 6px; background: #000;
+  }
+  .compare .label {
+    order: -1; margin-bottom: 6px; padding: 1px 10px; border-radius: 999px;
+    font-weight: 700; font-size: 14px; border: 2px solid var(--ink); background: var(--card);
+  }
+  .compare .after .label { background: var(--green); }
+  @media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }
+
   .hashes { margin: 8px 0 4px; }
   .hashes td { vertical-align: middle; }
   code.hash { word-break: break-all; font-size: 14px; display: block; padding: 6px 8px; user-select: all; }
@@ -220,6 +243,42 @@
   </div>
 </section>
 
+<section aria-labelledby="news-title">
+  <h2 id="news-title">What's new</h2>
+  <article class="card update">
+    <time class="date" datetime="2026-11-30">November 30, 2026</time>
+    <h3>First update</h3>
+    <p>Thanks to the first review on the Megalist! These changes come straight from its feedback.</p>
+
+    <div class="change">
+      <h4>Full-screen You Can Think Pad</h4>
+      <p>The same notebook as the original game, now filling the whole touch screen (without the antenna and the speaker), so the keys are much bigger and easier to press with your finger.</p>
+      <div class="compare">
+        <figure class="before"><img src="img/changes/yctp_before.png" alt="Before: the You Can Think Pad drawn small in the middle of the touch screen, with small keys" width="320" height="240" loading="lazy"><span class="label">Before</span></figure>
+        <figure class="after"><img src="img/changes/yctp_after.png" alt="After: the You Can Think Pad filling the touch screen, with bigger keys" width="320" height="240" loading="lazy"><span class="label">After</span></figure>
+      </div>
+    </div>
+
+    <div class="change">
+      <h4>Sharper posters</h4>
+      <p>The school's posters now use higher-resolution textures (200 px instead of 128), so you can actually read them.</p>
+      <div class="compare">
+        <figure class="before"><img src="img/changes/posters_before.png" alt="Before: blurry School Rules and Attention posters" width="573" height="236" loading="lazy"><span class="label">Before</span></figure>
+        <figure class="after"><img src="img/changes/posters_after.png" alt="After: the same posters with clearer text" width="573" height="236" loading="lazy"><span class="label">After</span></figure>
+      </div>
+    </div>
+
+    <div class="change">
+      <h4>Bigger item names</h4>
+      <p>The name of the selected item is now much larger and centered on the chalkboard.</p>
+      <div class="compare">
+        <figure class="before"><img src="img/changes/items_before.png" alt="Before: a tiny item name in the top right corner of the chalkboard" width="320" height="240" loading="lazy"><span class="label">Before</span></figure>
+        <figure class="after"><img src="img/changes/items_after.png" alt="After: the item name large and centered on the chalkboard" width="320" height="240" loading="lazy"><span class="label">After</span></figure>
+      </div>
+    </div>
+  </article>
+</section>
+
 <section aria-labelledby="install-title">
   <h2 id="install-title">Installation</h2>
   <div class="grid2">
@@ -252,8 +311,8 @@
       <a href="https://github.com/mgWTF/baldi-3ds-port/releases/latest">GitHub Releases</a> page.
       If you got the game anywhere else, check that its SHA-256 matches:</p>
       <table class="hashes">
-        <tr><td><code>baldi3ds.cia</code><br><small>31.1 MB</small></td><td><code class="hash">b703d0bed30710f4d769f0b9e45c0ae26c9a01250b66aa71549bb189f132a698</code></td></tr>
-        <tr><td><code>baldi3ds.3dsx</code><br><small>46.7 MB</small></td><td><code class="hash">701fe48f0fd38bf1cfac95af65252a0acf80def27c57f17cce80baa1327473ad</code></td></tr>
+        <tr><td><code>baldi3ds.cia</code><br><small>31.4 MB</small></td><td><code class="hash">8214c886fcd7b2deedf6fcc876d1b2007da7afb5c8cb4107d650ae93b90adb60</code></td></tr>
+        <tr><td><code>baldi3ds.3dsx</code><br><small>46.2 MB</small></td><td><code class="hash">74d3f23f5b0b64e5b47b96423e828a991c94825e472f3b5a99504f98f841b46d</code></td></tr>
       </table>
     <h3>How to check</h3>
     <table>

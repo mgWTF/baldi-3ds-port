@@ -2,8 +2,8 @@
 """SHA-256 de los archivos de la Release (baldi3ds.cia y baldi3ds.3dsx).
 
 Escribe port_3ds/SHA256SUMS.txt (formato de sha256sum, para subirlo a la
-Release) y pone los mismos hashes en la web (docs/index.html, entre los
-marcadores CHECKSUMS).
+Release) y pone los mismos hashes en la web (docs/index.html, en la
+tabla <table class="hashes">).
 
 La CIA no sale igual en cada compilacion (makerom mete datos que cambian), asi
 que hay que ejecutar esto con los archivos EXACTOS que se suben a la Release,
@@ -40,12 +40,10 @@ def main():
     rows = '\n'.join(
         '        <tr><td><code>%s</code><br><small>%.1f MB</small></td><td><code class="hash">%s</code></td></tr>'
         % (html.escape(name), size / 1e6, digest) for name, digest, size in sums)
-    block = ('<!-- CHECKSUMS:BEGIN (tools/make_checksums.py) -->\n'
-             '      <table class="hashes">\n%s\n      </table>\n'
-             '      <!-- CHECKSUMS:END -->' % rows)
+    block = '<table class="hashes">\n%s\n      </table>' % rows
     web = open(WEB, encoding='utf-8', newline='').read()
-    new, n = re.subn(r'<!-- CHECKSUMS:BEGIN.*?<!-- CHECKSUMS:END -->', block, web, flags=re.S)
-    assert n == 1, 'no estan los marcadores CHECKSUMS en docs/index.html'
+    new, n = re.subn(r'<table class="hashes">.*?</table>', lambda m: block, web, flags=re.S)
+    assert n == 1, 'no esta la tabla <table class="hashes"> en docs/index.html'
     with open(WEB, 'w', encoding='utf-8', newline='') as f:
         f.write(new)
     for name, digest, _ in sums:

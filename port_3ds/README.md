@@ -198,9 +198,36 @@ instalador de CIA) y aparece en el menú HOME.
   argumentos y abrir el `.cxi`.
 
 Los glifos se generan desde `COMIC.ttf` con `tools/make_yctp_assets.ps1` y se
-empaquetan en `gfx/yctp_ui.t3x`; la textura del aparato está en `gfx/yctp_bg.t3x`.
-El HUD de depuración anterior fue sustituido por `hud.cpp`, que solo dibuja el
-*You Can Think Pad*.
+empaquetan en `gfx/yctp_ui.t3x`.
+
+### Cambios tras la primera crítica (Megalist)
+
+- **You Can Think Pad a pantalla completa:** el mismo aparato del original,
+  sin la antena ni el altavoz morado y ocupando toda la pantalla baja.
+  `tools/make_yctp_pad.py` los quita de `YCTP2_NoButtons.png` (rehace el
+  trozo de marco que tapaban y redondea la esquina superior izquierda), recorta
+  la caja del aparato y la guarda en `gfx/yctp/pad.png` (512x293, 512 KB en
+  vez de los 2 MB de antes). `hud.cpp` la estira a 320x240 y coloca paneles,
+  textos, Baldi y teclado con la misma transformación (`kPadKx/Ky/Ox/Oy`,
+  desde `include/yctp_pad.h`): queda igual que el original pero más grande,
+  con teclas de ~25x32 px (antes 20x20) y OK de 74. El aparato es más ancho
+  que la pantalla (1.75:1), así que se estrecha un poco; las marcas, Baldi y
+  el OK van cuadrados para no deformarse.
+- **Pósteres a más resolución:** la escuela va en un único atlas de 1024x1024
+  (el máximo de la GPU) y todo se reduce a 128 px. Los 21 pósteres (originales
+  de 256) van ahora a 200x200 en su propio atlas (`gfx/posters.t3s`, RGB565,
+  2 MB; a 256 solo cabrían 16), generado por `tools/make_poster_atlas.py`, que
+  deja en `school_tex` una versión de 8x8 para no cambiar los índices. El
+  atlas de la escuela baja así a 1024x512 (1 MB). En la escuela, la unidad de
+  textura 1 lleva los pósteres y el alfa de cada vértice elige atlas (1 =
+  escuela, 0 = póster; el alfa del material no se usaba): una sola llamada de
+  dibujo, con la etapa 0 del texenv en `GPU_INTERPOLATE` y el color del
+  material en la etapa 1 (el rojo de la final pasa a la 2). En total el juego
+  usa 0,5 MB menos de memoria lineal que antes (escuela 1 MB + pósteres
+  2 MB + aparato del YCTP 0,5 MB, frente a 2 + 2).
+- **Nombre del objeto seleccionado** a 15 px (antes 9), centrado en la
+  pizarra entre el inventario y la barra de estamina, partido por palabras.
+- La barra de estamina se queda donde estaba.
 
 Los assets se regeneran en este orden (importante: `export_geometry.py` lee
 `door_data.h` para dejar huecos en los muros donde hay puertas):
@@ -210,6 +237,8 @@ python tools/export_doors.py                # desde port_3ds
 powershell -ExecutionPolicy Bypass -File tools\make_door_textures.ps1
 python tools/export_geometry.py
 powershell -ExecutionPolicy Bypass -File tools\make_school_textures.ps1
+python tools/make_poster_atlas.py         # posteres a 200x200 (despues del anterior)
+python tools/make_yctp_pad.py             # aparato del YCTP a pantalla completa
 python tools/export_billboards.py
 powershell -ExecutionPolicy Bypass -File tools\make_school_textures.ps1 -Manifest billboard_textures.tsv
 python tools/make_jumprope_assets.py
