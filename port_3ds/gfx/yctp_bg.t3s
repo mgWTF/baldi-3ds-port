@@ -1,2 +1,3 @@
--f rgba5551 -z none
-yctp/pad.png
+--atlas -f rgba5551 -z none
+yctp/top.png
+yctp/keypanel.png

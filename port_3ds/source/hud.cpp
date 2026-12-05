@@ -6,7 +6,7 @@
 #include <cstring>
 
 #include "yctp_bg_t3x.h"
-#include "yctp_pad.h"
+#include "yctp_layout.h"
 #include "yctp_ui_t3x.h"
 #include "yctp_baldi_t3x.h"
 #include "hud_t3x.h"
@@ -18,30 +18,19 @@
 
 namespace bb {
 
-// MathGame.prefab (canvas 800x600, origen en el centro, Y hacia arriba) en la
-// pantalla baja. El aparato va a pantalla completa (cambio del port, primera
-// critica): tools/make_yctp_pad.py le quita la antena y el altavoz y recorta
-// su caja de YCTP2_NoButtons.png, que aqui se estira a 320x240. Todo lo demas
-// sigue la misma transformacion, asi que queda igual que en el original pero
-// mas grande (teclas de ~25x32 px en vez de 20x20).
-//   imagen: ix = W/2 + ux * W/800,  iy = H/2 - uy * H/600
-//   pantalla: x = (ix - cropX) * 320/cropW,  y = (iy - cropY) * 240/cropH
-static const float kPadKx = (kPadImageW / 800.0f) * (320.0f / kPadCropW);
-static const float kPadKy = (kPadImageH / 600.0f) * (240.0f / kPadCropH);
-static const float kPadOx = (kPadImageW * 0.5f - kPadCropX) * (320.0f / kPadCropW);
-static const float kPadOy = (kPadImageH * 0.5f - kPadCropY) * (240.0f / kPadCropH);
-#define BB_KEY(ux, uy, size, id) { (short)(kPadOx + (ux) * kPadKx - (size) * kPadKx * 0.5f), \
-                                   (short)(kPadOy - (uy) * kPadKy - (size) * kPadKy * 0.5f), \
-                                   (short)((size) * kPadKx), (short)((size) * kPadKy), (id) }
+// You Can Think Pad repartido en las dos pantallas (tools/make_yctp_split.py,
+// include/yctp_layout.h): arriba el YCTP antiguo con su contenido en los
+// huecos; abajo el teclado en un panel verde, unidos por un cable. Teclas de
+// 44 px (OK de 104) en el orden del original: 7 8 9 / 4 5 6 / 1 2 3 / C 0 -.
+static const short kKeyX0 = 26, kKeyY0 = 40, kKey = 44, kKeyGap = 5;
+#define BB_KEY(col, row, id) { (short)(kKeyX0 + (col) * (kKey + kKeyGap)), \
+                               (short)(kKeyY0 + (row) * (kKey + kKeyGap)), kKey, kKey, (id) }
 const UiButton kMathButtons[] = {
-	BB_KEY(223.5f, 10.0f, 51.5f, 1), BB_KEY(274.5f, 10.0f, 51.5f, 2), BB_KEY(325.5f, 10.0f, 51.5f, 3),
-	BB_KEY(223.5f, 61.0f, 51.5f, 4), BB_KEY(274.5f, 61.0f, 51.5f, 5), BB_KEY(325.5f, 61.0f, 51.5f, 6),
-	BB_KEY(223.5f, 112.0f, 51.5f, 7), BB_KEY(274.5f, 112.0f, 51.5f, 8), BB_KEY(325.5f, 112.0f, 51.5f, 9),
-	BB_KEY(223.5f, -41.0f, 51.5f, -2), BB_KEY(274.5f, -41.0f, 51.5f, 0), BB_KEY(325.5f, -41.0f, 51.5f, -1),
-	// OK es redondo: cuadrado (sin deformar) y centrado en su sitio.
-	{ (short)(kPadOx + 274.5f * kPadKx - 154.5f * kPadKx * 0.5f),
-	  (short)(kPadOy + 143.0f * kPadKy - 154.5f * kPadKx * 0.5f),
-	  (short)(154.5f * kPadKx), (short)(154.5f * kPadKx), -3 }
+	BB_KEY(0, 0, 7), BB_KEY(1, 0, 8), BB_KEY(2, 0, 9),
+	BB_KEY(0, 1, 4), BB_KEY(1, 1, 5), BB_KEY(2, 1, 6),
+	BB_KEY(0, 2, 1), BB_KEY(1, 2, 2), BB_KEY(2, 2, 3),
+	BB_KEY(0, 3, -2), BB_KEY(1, 3, 0), BB_KEY(2, 3, -1),   // C 0 -
+	{ 188, 80, 104, 104, -3 }                              // OK
 };
 #undef BB_KEY
 const int kMathButtonCount = (int)(sizeof(kMathButtons) / sizeof(kMathButtons[0]));
@@ -69,7 +58,7 @@ static const float kDepthButtons = 0.60f;  // Buttons
 
 static C2D_SpriteSheet s_bgSheet = NULL;
 static C2D_SpriteSheet s_uiSheet = NULL;
-static C2D_SpriteSheet s_hudSheet = NULL;   // pizarra del HUD in-game
+static C2D_SpriteSheet s_hudSheet = NULL;   // pared de ladrillo del HUD in-game
 static C2D_SpriteSheet s_itemSheet = NULL;  // iconos de items + marco ItemSlots
 static C2D_SpriteSheet s_goSheet = NULL;    // pantallas de GameOver.unity
 static C2D_SpriteSheet s_ropeSheet = NULL;  // cuerda de la comba (JumpRope.anim)
@@ -122,18 +111,10 @@ static void DrawImage(size_t index, float x, float y, float w, float h, float de
 	else      C2D_DrawSprite(&sprite);
 }
 
-// Rectangulo de un RectTransform del prefab (canvas 800x600, origen en el
-// centro, Y hacia arriba) en pixeles de la pantalla baja (320x240).
+// Rectangulo en pixeles de una pantalla.
 struct UiRect { float x, y, w, h; };
-static UiRect PrefabRect(float cx, float cy, float w, float h)
-{
-	UiRect r;
-	r.w = w * kPadKx;
-	r.h = h * kPadKy;
-	r.x = kPadOx + cx * kPadKx - r.w * 0.5f;
-	r.y = kPadOy - cy * kPadKy - r.h * 0.5f;
-	return r;
-}
+static UiRect R(const YctpRect& r) { UiRect q = { r.x, r.y, r.w, r.h }; return q; }
+static UiRect Inset(const UiRect& r, float d) { UiRect q = { r.x + d, r.y + d, r.w - 2 * d, r.h - 2 * d }; return q; }
 
 // Las imagenes que no deben deformarse (marcas, Baldi) van cuadradas,
 // centradas en su rectangulo.
@@ -251,9 +232,9 @@ static int ButtonAt(const touchPosition& touch, bool touching)
 // Todos los elementos estan anclados arriba a la derecha con pivot (1, 1).
 // Se usan las medidas del canvas (640x480) a escala 1:1 en vez de 0.5 para
 // que los huecos midan 32 px y se puedan tocar con el lapiz. Ancla: esquina
-// superior derecha del interior de la pizarra.
-static const float kInvAnchorX = 298.0f;
-static const float kInvAnchorY = 34.0f;
+// superior derecha de la pantalla baja, como en el original.
+static const float kInvAnchorX = 320.0f;
+static const float kInvAnchorY = 0.0f;
 // GameControllerScript.itemSelectOffset (escena): -80, -40, 0.
 static const float kItemSelectOffset[3] = { -80.0f, -40.0f, 0.0f };
 // ItemSlot0/1/2: anchoredPosition dentro de ItemImages, 32x32.
@@ -318,50 +299,50 @@ bool HudInput(u32 down, const touchPosition& touch, Game& game, MathGame& math)
 	return false;
 }
 
-static void DrawPad()
+static void DrawSheet(C2D_SpriteSheet sheet, size_t index, const UiRect& r, float depth)
 {
-	if (!s_bgSheet) return;
-	// El aparato (sin antena ni altavoz) a pantalla completa. Su PNG tiene
-	// huecos transparentes para resultados, enunciado, Baldi y respuesta.
+	if (!sheet) return;
 	C2D_Sprite sprite;
-	C2D_SpriteFromSheet(&sprite, s_bgSheet, 0);
-	sprite.params.pos.x = 0.0f;
-	sprite.params.pos.y = 0.0f;
-	sprite.params.pos.w = 320.0f;
-	sprite.params.pos.h = 240.0f;
+	C2D_SpriteFromSheet(&sprite, sheet, index);
+	sprite.params.pos.x = r.x;
+	sprite.params.pos.y = r.y;
+	sprite.params.pos.w = r.w;
+	sprite.params.pos.h = r.h;
 	sprite.params.center.x = 0.0f;
 	sprite.params.center.y = 0.0f;
-	sprite.params.depth = kDepthPad;
+	sprite.params.depth = depth;
 	C2D_DrawSprite(&sprite);
 }
 
+// Cable vertical (gris oscuro con un brillo) de y0 a y1 en x.
+static void DrawCable(float x, float y0, float y1, float depth)
+{
+	C2D_DrawRectSolid(x - 3.5f, y0, depth, 7.0f, y1 - y0, C2D_Color32(45, 45, 50, 255));
+	C2D_DrawRectSolid(x - 1.5f, y0, depth + 0.01f, 2.0f, y1 - y0, C2D_Color32(110, 110, 120, 255));
+}
+
+static const u32 kWhite = C2D_Color32(255, 255, 255, 255);
+
 static void DrawResults(const MathGame& math)
 {
-	// ResultBG: (-200, 45) 100x160, blanco. Result1/2/3 son HIJOS suyos, asi
-	// que su anchoredPosition es relativa al centro de ResultBG. Antes se
-	// usaba como absoluta y las marcas salian en mitad de la pantalla.
-	const float bgX = -200.0f, bgY = 45.0f;
-	const UiRect bg = PrefabRect(bgX, bgY, 100.0f, 160.0f);
-	C2D_DrawRectSolid(bg.x, bg.y, kDepthPanel, bg.w, bg.h, C2D_Color32(255, 255, 255, 255));
-
-	const float rel[3][2] = { { 0.0f, 55.0f }, { -4.4f, 0.6f }, { -6.5f, -57.7f } };
+	// ResultBG (blanco) por los tres huecos pequenos y una marca en cada uno.
 	for (int i = 0; i < 3; ++i) {
+		const UiRect h = R(kYctpResultHoles[i]);
+		C2D_DrawRectSolid(h.x - 1.0f, h.y - 1.0f, kDepthPanel, h.w + 2.0f, h.h + 2.0f, kWhite);
 		if (math.results[i] == 0) continue;
-		const UiRect r = SquareIn(PrefabRect(bgX + rel[i][0], bgY + rel[i][1], 53.0f, 53.0f));
+		const UiRect r = SquareIn(h);
 		DrawImage(math.results[i] == 1 ? UI_CHECK : UI_X, r.x, r.y, r.w, r.h, kDepthContent);
 	}
 }
 
 static void DrawQuestion(const MathGame& math)
 {
-	// TextBG: (23, 30) 350x175, blanco. Text / Text_Fake (0) / Text_Fake (1):
-	// hijos en (-14.9, 0) 296x175, TMP 30 pt, negro, TopLeft. Los tres se
-	// superponen en el mismo sitio: en el modo imposible el original muestra
-	// las tres formulas una encima de otra.
-	const UiRect bg = PrefabRect(23.0f, 30.0f, 350.0f, 175.0f);
-	C2D_DrawRectSolid(bg.x, bg.y, kDepthPanel, bg.w, bg.h, C2D_Color32(255, 255, 255, 255));
-	const UiRect text = PrefabRect(23.0f - 14.9f, 30.0f, 296.0f, 175.0f);
-	const float cell = 30.0f * kPadKx;
+	// TextBG + Text / Text_Fake (0) / Text_Fake (1) en el mismo sitio (en el
+	// modo imposible el original muestra las tres formulas una encima de otra).
+	const UiRect h = R(kYctpTextHole);
+	C2D_DrawRectSolid(h.x - 1.0f, h.y - 1.0f, kDepthPanel, h.w + 2.0f, h.h + 2.0f, kWhite);
+	const UiRect text = Inset(h, 3.0f);
+	const float cell = 12.0f;
 	DrawTextTopLeft(math.question,  text, cell, kDepthContent);
 	DrawTextTopLeft(math.question2, text, cell, kDepthContent);
 	DrawTextTopLeft(math.question3, text, cell, kDepthContent);
@@ -369,25 +350,21 @@ static void DrawQuestion(const MathGame& math)
 
 static void DrawAnswerField(const MathGame& math)
 {
-	// InputField (TMP): (32.4, -101) 250x90, blanco. Text Area con margenes
-	// 10/6.5 (sizeDelta -20,-13). Respuesta: 66 pt negro TopLeft.
-	// Placeholder "ENTER ANSWER": 28 pt, color (0.196, 0.196, 0.196, 0.5),
-	// alineado a la izquierda y centrado en vertical.
-	const UiRect bg = PrefabRect(32.4f, -101.0f, 250.0f, 90.0f);
-	C2D_DrawRectSolid(bg.x, bg.y, kDepthPanel, bg.w, bg.h, C2D_Color32(255, 255, 255, 255));
-	const UiRect area = PrefabRect(32.4f, -101.5f, 230.0f, 77.0f);
-
+	// InputField: la respuesta en grande; "ENTER ANSWER" gris si esta vacio.
+	const UiRect h = R(kYctpAnswerHole);
+	C2D_DrawRectSolid(h.x - 1.0f, h.y - 1.0f, kDepthPanel, h.w + 2.0f, h.h + 2.0f, kWhite);
+	const UiRect area = Inset(h, 3.0f);
 	if (math.answer[0]) {
-		float cell = 66.0f * kPadKx;
+		float cell = 28.0f;
 		const size_t len = std::strlen(math.answer);
 		// La 3DS no hace scroll del campo: reducir si no cabe.
 		while (cell > 8.0f && TextWidth(math.answer, len, cell) > area.w) cell -= 1.0f;
-		DrawTextLine(math.answer, len, area.x, area.y, cell, kDepthContent, NULL);
+		DrawTextLine(math.answer, len, area.x, area.y + (area.h - cell) * 0.5f, cell, kDepthContent, NULL);
 	} else {
 		C2D_ImageTint gray;
 		// 50% de (50,50,50) sobre blanco = (152,152,152).
 		C2D_PlainImageTint(&gray, C2D_Color32(152, 152, 152, 255), 1.0f);
-		const float cell = 28.0f * kPadKx;
+		const float cell = 11.0f;
 		const char* ph = "ENTER ANSWER";
 		DrawTextLine(ph, std::strlen(ph), area.x, area.y + (area.h - cell) * 0.5f,
 		             cell, kDepthContent, &gray);
@@ -396,10 +373,10 @@ static void DrawAnswerField(const MathGame& math)
 
 static void DrawBaldiFeed(const MathGame& math)
 {
-	// BaldiFeed: (-180, -110) 110x110. El fondo negro es YCTPBG.
+	// BaldiFeed sobre el negro de YCTPBG.
 	const int frame = math.FeedFrame();
 	if (frame < 0 || !s_feedSheet) return;     // modo spoop: fuera de la pantalla
-	const UiRect r = SquareIn(PrefabRect(-180.0f, -110.0f, 110.0f, 110.0f));
+	const UiRect r = SquareIn(R(kYctpFeedHole));
 	C2D_Sprite sprite;
 	C2D_SpriteFromSheet(&sprite, s_feedSheet, (size_t)frame);
 	C2D_SpriteSetPos(&sprite, r.x, r.y);
@@ -421,30 +398,50 @@ static void DrawKeypad()
 	}
 }
 
+// Pantalla baja: el cable entra por arriba hasta el panel del teclado.
 static void RenderMath(const MathGame& math)
 {
-	// YCTPBG: negro a pantalla completa (se ve por los huecos sin panel).
+	(void)math;
 	C2D_DrawRectSolid(0.0f, 0.0f, kDepthBlack, 320.0f, 240.0f, C2D_Color32(0, 0, 0, 255));
+	const UiRect panel = R(kYctpKeyPanel);
+	DrawCable(160.0f, 0.0f, panel.y + 6.0f, kDepthPanel);
+	C2D_DrawRectSolid(150.0f, panel.y - 8.0f, kDepthPanel + 0.02f, 20.0f, 10.0f, C2D_Color32(150, 150, 160, 255));
+	DrawSheet(s_bgSheet, 1, panel, kDepthPad);
+	DrawKeypad();
+}
+
+void HudRenderMathTop(C3D_RenderTarget* top, const MathGame& math)
+{
+	if (!top) return;
+	// Pantalla alta: el YCTP antiguo (titulo nuevo) con su contenido detras de
+	// los huecos, y el cable que baja hacia la pantalla baja.
+	C2D_Prepare();
+	C2D_SceneBegin(top);
+	C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
 	DrawResults(math);
 	DrawQuestion(math);
 	DrawAnswerField(math);
 	DrawBaldiFeed(math);
-	DrawPad();
-	DrawKeypad();
+	DrawCable(200.0f, kYctpCableTopY - 4.0f, 240.0f, kDepthPanel);
+	C2D_DrawRectSolid(190.0f, kYctpCableTopY - 3.0f, kDepthPad + 0.02f, 20.0f, 9.0f, C2D_Color32(150, 150, 160, 255));
+	DrawSheet(s_bgSheet, 0, R(kYctpDevice), kDepthPad);
+	C2D_Flush();
 }
 
-// --- HUD in-game (pantalla baja fuera del YCTP) -----------------------------
-// Fondo: pizarra "wow" del original (tools/make_hud_assets.ps1), 240x180
-// escalada a 320x240. Interior de la pizarra en pantalla: x 19..300,
-// y 32..207. Elementos del canvas "Hud" de School.unity (640x480):
-//   NotebookCount  - TMP 32 pt, "N/7 Notebooks" ("N Notebooks" en endless),
-//                    arriba a la izquierda. En el original es negro sobre la
-//                    escena; sobre la pizarra se escribe en blanco "tiza".
-//   StaminaSlider  - fondo rojo, relleno verde, 0..100 (stamina / 100).
-//                    Aqui abajo en el centro (en el original va arriba).
-//   Warning        - "YOU NEED REST!", rojo, 24 pt, visible si stamina < 0.
-//   (Inventario: ItemSlots arriba a la derecha, pendiente de la seleccion
-//    tactil.)
+// --- HUD in-game -------------------------------------------------------------
+// Elementos del canvas "Hud" de School.unity (640x480), repartidos como en el
+// original pero entre las dos pantallas:
+//   Pantalla baja (fondo: la pared de ladrillo blanco del colegio en mosaico,
+//   tools/make_hud_assets.ps1):
+//     NotebookCount - "N/7 Notebooks" ("N Notebooks" en endless), negro,
+//                     arriba a la izquierda (5, 0).
+//     ItemSlots     - inventario arriba a la derecha (ver InvRect).
+//     ItemText      - nombre del item, negro, alineado a la derecha bajo el
+//                     inventario (-10, -65) 200x50. Mas grande que el original
+//                     (18 pt a escala 0.5 = 9 px, primera critica).
+//   Pantalla alta (HudRenderStamina):
+//     StaminaSlider - fondo rojo, relleno verde, arriba en el centro.
+//     Warning       - "YOU NEED REST!", rojo, debajo de la barra.
 static const float kHudDepthBoard = 0.10f;
 static const float kHudDepthBar   = 0.20f;
 static const float kHudDepthFill  = 0.25f;
@@ -452,39 +449,32 @@ static const float kHudDepthText  = 0.40f;
 
 static void RenderGameHud(const Game& game)
 {
+	// Pared de ladrillo (128x128) en mosaico.
 	if (s_hudSheet) {
-		C2D_Sprite board;
-		C2D_SpriteFromSheet(&board, s_hudSheet, 0);
-		board.params.pos.x = 0.0f;
-		board.params.pos.y = 0.0f;
-		board.params.pos.w = 320.0f;
-		board.params.pos.h = 240.0f;
-		board.params.center.x = 0.0f;
-		board.params.center.y = 0.0f;
-		board.params.depth = kHudDepthBoard;
-		C2D_DrawSprite(&board);
+		for (int ty = 0; ty < 240; ty += 128)
+			for (int tx = 0; tx < 320; tx += 128) {
+				C2D_Sprite wall;
+				C2D_SpriteFromSheet(&wall, s_hudSheet, 0);
+				wall.params.pos.x = (float)tx;
+				wall.params.pos.y = (float)ty;
+				wall.params.pos.w = 128.0f;
+				wall.params.pos.h = 128.0f;
+				wall.params.center.x = 0.0f;
+				wall.params.center.y = 0.0f;
+				wall.params.depth = kHudDepthBoard;
+				C2D_DrawSprite(&wall);
+			}
 	}
 
-	C2D_ImageTint chalk;
-	C2D_PlainImageTint(&chalk, C2D_Color32(240, 240, 240, 255), 1.0f);
+	C2D_ImageTint ink;
+	C2D_PlainImageTint(&ink, C2D_Color32(0, 0, 0, 255), 1.0f);
 
 	// Contador de cuadernos (GameControllerScript.UpdateNotebookCount).
 	char count[32];
 	if (game.mode == MODE_STORY) std::snprintf(count, sizeof(count), "%d/7 Notebooks", game.notebooks);
 	else                         std::snprintf(count, sizeof(count), "%d Notebooks", game.notebooks);
 	const float countCell = 32.0f * 0.5f;   // 640x480 -> 320x240
-	DrawTextLine(count, std::strlen(count), 24.0f, 36.0f, countCell, kHudDepthText, &chalk);
-
-	// Barra de estamina: mismo 16:1 que el slider original (160x20 con el
-	// fondo ocupando el 25..75% del alto), a escala x1 para que se lea bien.
-	const float barW = 160.0f, barH = 10.0f;
-	const float barX = 160.0f - barW * 0.5f, barY = 186.0f;
-	float frac = game.stamina / PLAYER_MAX_STAMINA;
-	if (frac < 0.0f) frac = 0.0f;
-	if (frac > 1.0f) frac = 1.0f;
-	C2D_DrawRectSolid(barX, barY, kHudDepthBar, barW, barH, C2D_Color32(255, 0, 0, 255));
-	if (frac > 0.0f)
-		C2D_DrawRectSolid(barX, barY, kHudDepthFill, barW * frac, barH, C2D_Color32(0, 255, 0, 255));
+	DrawTextLine(count, std::strlen(count), 5.0f, 5.0f, countCell, kHudDepthText, &ink);
 
 	// Inventario: ItemBG (blanco) -> ItemSelect (rojo) -> iconos -> marco
 	// ItemSlots (con huecos) -> ItemText (nombre del item seleccionado).
@@ -516,50 +506,62 @@ static void RenderGameHud(const Game& game)
 			C2D_DrawSprite(&frame);
 		}
 
-		// ItemText (nombre del item seleccionado). En el original va bajo el
-		// inventario, a 18 pt y alineado a la derecha; a escala 0.5 quedaba en
-		// 9 px y costaba leerlo (primera critica). Aqui va en grande y centrado
-		// en el hueco libre de la pizarra, entre el inventario y la barra de
-		// estamina, partido por palabras. En tiza sobre la pizarra.
+		// ItemText: (-10, -65) 200x50, alineado arriba a la derecha, partido
+		// por palabras.
+		const UiRect tr = InvRect(-10.0f, -65.0f, 200.0f, 50.0f);
 		const char* name = ItemName(game.item[game.itemSelected]);
 		const float cell = 15.0f;
-		const float maxW = 262.0f;
-		const float areaTop = 106.0f, areaBottom = 172.0f;
-		char lines[3][64];
-		size_t lens[3] = { 0, 0, 0 };
-		int count = 0;
+		char line[64];
+		size_t used = 0;
+		float y = tr.y;
 		const char* q = name;
-		while (*q && count < 3) {
+		while (true) {
 			const char* w = q;
 			while (*q && *q != ' ') ++q;
 			const size_t wl = (size_t)(q - w);
-			size_t& used = lens[count];
-			if (used && TextWidth(lines[count], used, cell) + GlyphAdvance(cell) + TextWidth(w, wl, cell) > maxW) {
-				if (count == 2) break;
-				++count;
+			if (used && TextWidth(line, used, cell) + GlyphAdvance(cell) + TextWidth(w, wl, cell) > tr.w) {
+				DrawTextLine(line, used, tr.x + tr.w - TextWidth(line, used, cell), y, cell, kHudDepthText, &ink);
+				y += cell * 1.25f;
+				used = 0;
 			}
-			size_t& cur = lens[count];
-			if (cur && cur + 1 < sizeof(lines[0])) lines[count][cur++] = ' ';
-			if (cur + wl < sizeof(lines[0])) { std::memcpy(lines[count] + cur, w, wl); cur += wl; }
-			if (*q) ++q;
+			if (used && used + 1 < sizeof(line)) line[used++] = ' ';
+			if (used + wl < sizeof(line)) { std::memcpy(line + used, w, wl); used += wl; }
+			if (!*q) break;
+			++q;
 		}
-		const int n = count + 1;
-		const float lineH = cell * 1.25f;
-		float y = areaTop + ((areaBottom - areaTop) - lineH * (float)n) * 0.5f;
-		for (int i = 0; i < n; ++i, y += lineH)
-			DrawTextLine(lines[i], lens[i], 160.0f - TextWidth(lines[i], lens[i], cell) * 0.5f, y, cell,
-			             kHudDepthText, &chalk);
+		DrawTextLine(line, used, tr.x + tr.w - TextWidth(line, used, cell), y, cell, kHudDepthText, &ink);
 	}
+}
 
+void HudRenderStamina(C3D_RenderTarget* top, const Game& game)
+{
+	if (!top) return;
+	// StaminaSlider: arriba en el centro (anclaje (0.5, 1)), 160x20 en el
+	// canvas con el fondo en el 25..75% del alto. A escala 0.8 en los 400 px de
+	// la pantalla alta (0.625 lo dejaba en 6 px de alto).
+	C2D_Prepare();
+	C2D_SceneBegin(top);
+	C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
+	const float k = 0.8f;
+	const float barW = 160.0f * k, barH = 10.0f * k;
+	const float barX = 200.0f - barW * 0.5f, barY = 5.0f * k;
+	float frac = game.stamina / PLAYER_MAX_STAMINA;
+	if (frac < 0.0f) frac = 0.0f;
+	if (frac > 1.0f) frac = 1.0f;
+	C2D_DrawRectSolid(barX, barY, kHudDepthBar, barW, barH, C2D_Color32(255, 0, 0, 255));
+	if (frac > 0.0f)
+		C2D_DrawRectSolid(barX, barY, kHudDepthFill, barW * frac, barH, C2D_Color32(0, 255, 0, 255));
+
+	// Warning: (0, -20), 24 pt rojo, centrado, si la estamina es negativa.
 	if (game.stamina < 0.0f) {
 		C2D_ImageTint red;
 		C2D_PlainImageTint(&red, C2D_Color32(255, 0, 0, 255), 1.0f);
 		const char* warn = "YOU NEED REST!";
-		const float cell = 24.0f * 0.5f;
+		const float cell = 24.0f * 0.625f;
 		const size_t len = std::strlen(warn);
-		DrawTextLine(warn, len, 160.0f - TextWidth(warn, len, cell) * 0.5f,
-		             barY - cell - 4.0f, cell, kHudDepthText, &red);
+		DrawTextLine(warn, len, 200.0f - TextWidth(warn, len, cell) * 0.5f, 20.0f * k, cell, kHudDepthText, &red);
 	}
+	C2D_Flush();
 }
 
 void HudRenderReticle(C3D_RenderTarget* top, bool showBoots, float canvasY)

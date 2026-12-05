@@ -921,6 +921,9 @@ int main()
 					if (game.jumpRope)
 						bb::HudRenderJumpRope(target, s_playtime.Jumps(), s_playtime.RopeFrame());
 					bb::HudRenderDetention(target, s_principal.DetentionTime(s_doors));
+					if (game.state != bb::GS_PAUSED) bb::HudRenderStamina(target, game);
+				} else {
+					bb::HudRenderMathTop(target, s_math);   // el YCTP arriba, el teclado abajo
 				}
 				if (game.state == bb::GS_PAUSED) {
 					menu.RenderPauseTop(target);

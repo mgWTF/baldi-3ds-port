@@ -23,6 +23,14 @@ bool HudInput(u32 down, const touchPosition& touch, Game& game, MathGame& math);
 // despues de la escena 3D de la pantalla alta.
 void HudRender(const Game& game, const MathGame& math, C3D_RenderTarget* target);
 
+// You Can Think Pad en la pantalla alta (el aparato con el enunciado, las
+// marcas, Baldi y la respuesta); el teclado lo dibuja HudRender abajo.
+void HudRenderMathTop(C3D_RenderTarget* top, const MathGame& math);
+
+// Barra de estamina y "YOU NEED REST!" arriba en el centro de la pantalla
+// alta (StaminaSlider y Warning del canvas Hud). Fuera del YCTP.
+void HudRenderStamina(C3D_RenderTarget* top, const Game& game);
+
 // Reticle del canvas "Hud" original: punto negro 2x2 en el centro de la
 // pantalla alta. Marca el rayo de Interact (cuadernos, puertas).
 // Llamar despues de la escena 3D y antes de HudRender().

@@ -202,17 +202,16 @@ empaquetan en `gfx/yctp_ui.t3x`.
 
 ### Cambios tras la primera crítica (Megalist)
 
-- **You Can Think Pad a pantalla completa:** el mismo aparato del original,
-  sin la antena ni el altavoz morado y ocupando toda la pantalla baja.
-  `tools/make_yctp_pad.py` los quita de `YCTP2_NoButtons.png` (rehace el
-  trozo de marco que tapaban y redondea la esquina superior izquierda), recorta
-  la caja del aparato y la guarda en `gfx/yctp/pad.png` (512x293, 512 KB en
-  vez de los 2 MB de antes). `hud.cpp` la estira a 320x240 y coloca paneles,
-  textos, Baldi y teclado con la misma transformación (`kPadKx/Ky/Ox/Oy`,
-  desde `include/yctp_pad.h`): queda igual que el original pero más grande,
-  con teclas de ~25x32 px (antes 20x20) y OK de 74. El aparato es más ancho
-  que la pantalla (1.75:1), así que se estrecha un poco; las marcas, Baldi y
-  el OK van cuadrados para no deformarse.
+- **You Can Think Pad en las dos pantallas:** arriba, el YCTP antiguo
+  (`YCTP.webp` en la raíz, el de `Old/YCTP.png`, sin la tapa del teclado)
+  con el título azul del YCTP actual en lugar del morado con ™; por sus
+  huecos se ven las marcas, el enunciado, Baldi y la respuesta. De su parte
+  baja sale un cable que sigue en la pantalla baja (x = 200 arriba y 160
+  abajo: en la consola las dos pantallas están centradas) hasta un panel
+  verde con la textura de la tapa del YCTP actual y el teclado: teclas de
+  44 px y OK de 104, en el orden del original. `tools/make_yctp_split.py`
+  genera las dos imágenes (`gfx/yctp_bg.t3s`) y `include/yctp_layout.h`
+  con los huecos; `hud.cpp` dibuja arriba (`HudRenderMathTop`) y abajo.
 - **Pósteres a más resolución:** la escuela va en un único atlas de 1024x1024
   (el máximo de la GPU) y todo se reduce a 128 px. Los 21 pósteres (originales
   de 256) van ahora a 200x200 en su propio atlas (`gfx/posters.t3s`, RGB565,
@@ -224,10 +223,16 @@ empaquetan en `gfx/yctp_ui.t3x`.
   dibujo, con la etapa 0 del texenv en `GPU_INTERPOLATE` y el color del
   material en la etapa 1 (el rojo de la final pasa a la 2). En total el juego
   usa 0,5 MB menos de memoria lineal que antes (escuela 1 MB + pósteres
-  2 MB + aparato del YCTP 0,5 MB, frente a 2 + 2).
-- **Nombre del objeto seleccionado** a 15 px (antes 9), centrado en la
-  pizarra entre el inventario y la barra de estamina, partido por palabras.
-- La barra de estamina se queda donde estaba.
+  2 MB + YCTP 0,5 MB, frente a 2 + 2).
+- **HUD como el original, repartido en las dos pantallas:** la barra de
+  estamina y "YOU NEED REST!" van arriba en el centro de la pantalla alta
+  (`HudRenderStamina`, StaminaSlider a escala 0.8). La pantalla baja tiene de
+  fondo la pared de ladrillo blanco del colegio en mosaico
+  (`tools/make_hud_assets.ps1`, antes la pizarra "wow"), el contador de
+  cuadernos arriba a la izquierda, el inventario en la esquina superior
+  derecha y el nombre del objeto debajo, en negro, alineado a la derecha
+  como en el original (ItemText (-10, -65) 200x50) pero a 15 px (9 en el
+  original a escala 0.5).
 
 Los assets se regeneran en este orden (importante: `export_geometry.py` lee
 `door_data.h` para dejar huecos en los muros donde hay puertas):
@@ -238,7 +243,7 @@ powershell -ExecutionPolicy Bypass -File tools\make_door_textures.ps1
 python tools/export_geometry.py
 powershell -ExecutionPolicy Bypass -File tools\make_school_textures.ps1
 python tools/make_poster_atlas.py         # posteres a 200x200 (despues del anterior)
-python tools/make_yctp_pad.py             # aparato del YCTP a pantalla completa
+python tools/make_yctp_split.py           # YCTP: aparato arriba, teclado abajo
 python tools/export_billboards.py
 powershell -ExecutionPolicy Bypass -File tools\make_school_textures.ps1 -Manifest billboard_textures.tsv
 python tools/make_jumprope_assets.py
